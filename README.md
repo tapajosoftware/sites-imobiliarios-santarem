@@ -34,6 +34,7 @@ Planejadas no [quadro do projeto](https://github.com/orgs/tapajosoftware/project
 | npm workspaces             | um núcleo compartilhado e um site por marca, sem ferramenta extra ([ADR 0002](docs/adr/0002-monorepo-com-nucleo-compartilhado.md))                                                                             |
 | CSS com tokens             | trocar de marca é trocar um arquivo de tokens ([ADR 0007](docs/adr/0007-identidade-das-duas-marcas.md))                                                                                                        |
 | Vitest e ESLint + Prettier | testes rápidos do núcleo com piso de cobertura, e lint com regras de acessibilidade para `.astro`                                                                                                              |
+| Playwright                 | E2E do fluxo crítico (WhatsApp com mensagem pronta) sobre o build de produção                                                                                                                                  |
 | Cloudflare Workers         | hospedagem estática gratuita, uso comercial permitido e sem "dormir" ([ADR 0004](docs/adr/0004-hospedagem-cloudflare-workers.md))                                                                              |
 
 ## Arquitetura
@@ -68,9 +69,13 @@ npm run build             # gera sites/*/dist
 npm run lint            # ESLint (com regras de acessibilidade) e Prettier
 npm run check           # tipos do núcleo e dos sites
 npm run test:coverage   # Vitest, com piso de 70% de cobertura
+npm run build           # build dos dois sites
+npm run test:e2e        # Playwright sobre o build da Página, no celular e no computador
 ```
 
-Os testes cobrem os utilitários do núcleo (formatação de preço em centavos). O CI ([`ci.yml`](.github/workflows/ci.yml)) roda lint, tipos, testes com cobertura e o build dos dois sites em todo PR e a cada push na `main`.
+O Vitest cobre o formato do imóvel e da marca, os utilitários do núcleo (preço, ficha, link do WhatsApp, destaques, créditos) e o SEO da Página. O Playwright cobre o fluxo crítico: o WhatsApp com a mensagem pronta, os cards, o mapa, o SEO, e que a página não envia JavaScript nem chama outro domínio. Ele usa o Google Chrome instalado, sem baixar navegador. O CI ([`ci.yml`](.github/workflows/ci.yml)) roda lint, tipos, testes com cobertura, o build dos dois sites e o E2E em todo PR e a cada push na `main`.
+
+O mapa da Página é uma imagem gerada uma vez a partir do OpenStreetMap (`node scripts/mapa-estatico.mjs <lat> <lng> <saida.png>`) e guardada no repositório.
 
 ## Decisões e aprendizados
 

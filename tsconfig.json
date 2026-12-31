@@ -1,5 +1,11 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": ["packages/**/*", "vitest.config.ts", "eslint.config.js"],
+  "include": [
+    "packages/**/*",
+    "vitest.config.ts",
+    "eslint.config.js",
+    "e2e/**/*",
+    "playwright.config.ts"
+  ],
   "exclude": ["**/dist"]
 }

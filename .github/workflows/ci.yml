@@ -28,3 +28,5 @@ jobs:
       - run: npm run check
       - run: npm run test:coverage
       - run: npm run build
+      # O runner do GitHub já tem o Google Chrome, usado pelo Playwright (channel: chrome).
+      - run: npm run test:e2e
