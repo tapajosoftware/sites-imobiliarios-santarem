@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { definirMarca } from "./marca";
 
 const marcaValida = {
+  demonstracao: false,
   nome: "Muiraquitã Imóveis",
   creci: "CRECI-PA 00000-J",
   whatsapp: "+5593912345678",
@@ -11,6 +12,9 @@ const marcaValida = {
   bairros: ["Aldeia", "Centro"],
 };
 
+const semCampo = (campo: keyof typeof marcaValida) =>
+  Object.fromEntries(Object.entries(marcaValida).filter(([chave]) => chave !== campo));
+
 describe("definirMarca", () => {
   it("aceita uma marca válida", () => {
     expect(definirMarca(marcaValida)).toEqual(marcaValida);
@@ -18,6 +22,20 @@ describe("definirMarca", () => {
 
   it("aceita telefone fixo (10 dígitos) e celular (11 dígitos)", () => {
     expect(() => definirMarca({ ...marcaValida, whatsapp: "+559335231234" })).not.toThrow();
+  });
+
+  it("aceita uma marca de demonstração sem WhatsApp", () => {
+    expect(definirMarca({ ...semCampo("whatsapp"), demonstracao: true }).whatsapp).toBeUndefined();
+  });
+
+  it("exige o WhatsApp quando o site não é de demonstração", () => {
+    expect(() => definirMarca(semCampo("whatsapp"))).toThrow(
+      "src/marca.ts → whatsapp: obrigatório quando o site não é de demonstração",
+    );
+  });
+
+  it("exige dizer se o site é de demonstração", () => {
+    expect(() => definirMarca(semCampo("demonstracao"))).toThrow("src/marca.ts → demonstracao:");
   });
 
   it.each([
