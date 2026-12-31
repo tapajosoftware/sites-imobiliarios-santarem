@@ -5,7 +5,8 @@
   "description": "Núcleo compartilhado: formato do imóvel, componentes e utilitários dos dois sites.",
   "exports": {
     ".": "./src/index.ts",
-    "./carregador": "./src/carregador.ts"
+    "./carregador": "./src/carregador.ts",
+    "./componentes/*": "./src/componentes/*"
   },
   "dependencies": {
     "zod": "^4.6.7"
