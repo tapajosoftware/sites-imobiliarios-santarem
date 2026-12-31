@@ -35,7 +35,7 @@ Aprovados em 2026-12-31.
   - Só português, online.
   - Dados validados no build.
 - **Decisões de conteúdo:**
-  - O botão de WhatsApp das demos aponta para o número comercial do mantenedor.
+  - O botão de WhatsApp das demos abre o WhatsApp com a mensagem pronta e sem destinatário (spec 0002); no site de um cliente, aponta para o número comercial dele.
   - Aviso "Site de demonstração" no rodapé.
   - CRECI claramente fictício.
 - **Fora do escopo:**
