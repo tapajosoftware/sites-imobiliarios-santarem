@@ -1,0 +1,5 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": ["packages/**/*", "vitest.config.ts", "eslint.config.js"],
+  "exclude": ["**/dist"]
+}

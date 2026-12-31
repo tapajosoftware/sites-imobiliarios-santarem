@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo de identidade — Maria Sousa e Muiraquitã Imóveis</title>
+<style>
+  /* ---------- Página do protótipo (fora das molduras) ---------- */
+  :root { color-scheme: light; --p-bg:#EEEDEA; --p-text:#1F1F1F; --p-muted:#5C5C5C; --p-line:#D3D1CC; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--p-bg); color:var(--p-text); font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .doc { max-width: 1240px; margin: 0 auto; padding: 32px 16px 80px; }
+  .doc h1 { font-size: 28px; margin: 0 0 8px; }
+  .doc h2 { font-size: 22px; margin: 48px 0 8px; padding-top: 16px; border-top: 1px solid var(--p-line); }
+  .doc h3 { font-size: 17px; margin: 24px 0 8px; }
+  .doc p, .doc li { max-width: 75ch; }
+  .lead { color: var(--p-muted); }
+  .note { background:#fff; border:1px solid var(--p-line); border-radius:8px; padding:12px 16px; max-width:75ch; }
+  .controls { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:flex-start; margin:16px 0; }
+  fieldset { border:1px solid var(--p-line); border-radius:8px; padding:8px 12px 12px; margin:0; background:#fff; }
+  legend { font-weight:600; padding:0 4px; }
+  fieldset label { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; }
+  .swatches { display:inline-flex; gap:2px; }
+  .swatches i { width:18px; height:18px; border-radius:3px; border:1px solid rgba(0,0,0,.15); display:inline-block; }
+  table.contrast { border-collapse:collapse; background:#fff; font-size:14px; }
+  table.contrast th, table.contrast td { border:1px solid var(--p-line); padding:6px 10px; text-align:left; }
+  .ok { color:#1B6B2F; font-weight:600; } .fail { color:#A61B1B; font-weight:600; }
+  .frames { display:flex; flex-wrap:wrap; gap:32px; margin-top:16px; }
+  .frame-wrap { width:375px; max-width:100%; }
+  .frame-wrap > p { margin:0 0 8px; font-weight:600; }
+  .frame { width:375px; max-width:100%; height:760px; overflow-y:auto; border:10px solid #1F1F1F; border-radius:36px; background:var(--bg); position:relative; }
+  .frame.short { height:460px; }
+
+  /* ---------- Tokens das marcas (valores trocados pelo seletor) ---------- */
+  .brand { --bg:#fff; --surface:#fff; --text:#111; --muted:#555; --accent:#333; --on-accent:#fff; --link:#333; --dark:#111; --on-dark:#fff; --accent-on-dark:#ccc; --soft:#eee; --line:rgba(0,0,0,.12); }
+  .brand { color:var(--text); font-size:16px; line-height:1.5; }
+  .brand a { color:var(--link); }
+  .brand :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .brand h1, .brand h2, .brand h3 { line-height:1.2; margin:0; }
+  .brand .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 20px; border-radius:999px; border:0; background:var(--accent); color:var(--on-accent); font:inherit; font-weight:650; text-decoration:none; cursor:pointer; }
+  .brand .btn.secondary { background:transparent; color:var(--link); box-shadow: inset 0 0 0 2px var(--accent); }
+  .brand .btn svg { width:20px; height:20px; flex:none; }
+  .photo { position:relative; background: linear-gradient(135deg, #C9BCA8, #8E9C8F); display:flex; align-items:flex-end; justify-content:flex-start; color:#fff; font-size:12px; }
+  .photo span { background:rgba(0,0,0,.55); padding:2px 8px; margin:8px; border-radius:4px; }
+  .photo.b { background: linear-gradient(135deg, #B9C7C9, #7F8F7A); }
+  .photo.c { background: linear-gradient(135deg, #D8C3A0, #9A7F63); }
+  .photo.d { background: linear-gradient(135deg, #A9B9B0, #6E7F86); }
+  .site-footer { background:var(--dark); color:var(--on-dark); padding:24px 20px 32px; font-size:14px; }
+  .site-footer a { color:var(--accent-on-dark); }
+  .site-footer p { margin:0 0 8px; }
+  .demo-flag { opacity:.85; }
+
+  /* ---------- Maria Sousa ---------- */
+  .maria { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .maria .serif { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  .maria .topbar { display:flex; align-items:center; justify-content:space-between; padding:12px 20px; }
+  .maria .wordmark { font-size:20px; font-weight:600; letter-spacing:.01em; }
+  .maria .hero { padding:8px 20px 28px; }
+  .maria .avatar { width:120px; height:120px; border-radius:50%; background: linear-gradient(160deg, #D9B49A, #8C5A45); display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; text-align:center; margin-bottom:16px; }
+  .maria .hero h1 { font-size:32px; margin-bottom:8px; }
+  .maria .creci { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .maria .hero p.pitch { margin:0 0 20px; font-size:18px; }
+  .maria .hero .actions { display:flex; flex-direction:column; gap:12px; }
+  .maria section.block { padding:28px 20px; border-top:1px solid var(--line); }
+  .maria section.block h2 { font-size:24px; margin-bottom:12px; }
+  .maria .cards { display:grid; gap:16px; }
+  .maria .card { background:var(--surface); border-radius:16px; overflow:hidden; border:1px solid var(--line); text-decoration:none; color:inherit; display:block; }
+  .maria .card .photo { aspect-ratio: 4/3; }
+  .maria .card .body { padding:12px 16px 16px; }
+  .maria .card .price { font-size:20px; font-weight:700; }
+  .maria .card .meta { color:var(--muted); font-size:14px; }
+  .maria .tags { display:flex; flex-wrap:wrap; gap:8px; padding:0; list-style:none; margin:0; }
+  .maria .tags li { background:var(--soft); border-radius:999px; padding:6px 12px; font-size:14px; }
+  .maria .map { aspect-ratio: 16/10; border-radius:12px; background: repeating-linear-gradient(45deg, #E5E1D8 0 12px, #DCD6CA 12px 24px); display:flex; align-items:center; justify-content:center; color:#4A4238; font-size:13px; margin-bottom:12px; text-align:center; padding:8px; }
+
+  /* ---------- Muiraquitã Imóveis ---------- */
+  .muira { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .muira .header { position:sticky; top:0; z-index:2; background:var(--bg); border-bottom:1px solid var(--line); padding:12px 16px; display:flex; align-items:center; justify-content:space-between; }
+  .muira .wordmark { font-weight:800; font-size:20px; letter-spacing:-.01em; color:var(--text); text-decoration:none; }
+  .muira .wordmark small { font-weight:500; color:var(--muted); font-size:15px; margin-left:2px; }
+  .muira .intro { padding:16px 16px 8px; }
+  .muira .intro h1 { font-size:24px; }
+  .muira form.filters { padding:8px 16px 12px; display:grid; grid-template-columns: 1fr 1fr; gap:8px; }
+  .muira form.filters .full { grid-column: 1 / -1; }
+  .muira .seg { display:flex; background:var(--soft); border-radius:12px; padding:4px; }
+  .muira .seg label { flex:1; min-height:44px; display:flex; align-items:center; justify-content:center; border-radius:9px; cursor:pointer; font-weight:600; }
+  .muira .seg input { position:absolute; opacity:0; pointer-events:none; }
+  .muira .seg input:checked + span { background:var(--surface); box-shadow:0 1px 2px rgba(0,0,0,.12); color:var(--text); }
+  .muira .seg span { width:100%; height:100%; display:flex; align-items:center; justify-content:center; border-radius:9px; color:var(--muted); }
+  .muira .seg input:focus-visible + span { outline:3px solid var(--accent); outline-offset:-3px; }
+  .muira .field label { display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:4px; }
+  .muira select { width:100%; min-height:44px; border-radius:10px; border:1px solid #8A938F; background:var(--surface); color:var(--text); font:inherit; padding:0 10px; }
+  .muira .count { padding:4px 16px 8px; color:var(--muted); font-size:14px; }
+  .muira .list { list-style:none; margin:0; padding:0 16px 16px; display:grid; gap:12px; }
+  .muira .item a { display:grid; grid-template-columns: 120px 1fr; gap:12px; text-decoration:none; color:inherit; background:var(--surface); border-radius:12px; overflow:hidden; border:1px solid var(--line); }
+  .muira .item .photo { min-height:120px; }
+  .muira .item .body { padding:10px 10px 10px 0; }
+  .muira .badge { display:inline-block; font-size:12px; font-weight:700; color:var(--link); background:var(--soft); padding:2px 8px; border-radius:6px; }
+  .muira .item .price { font-weight:800; font-size:18px; margin:4px 0 2px; }
+  .muira .item .meta { color:var(--muted); font-size:13px; }
+  .muira .item .where { font-size:14px; }
+  .muira .empty { padding:24px 16px; text-align:center; }
+  .muira .empty p { color:var(--muted); }
+  .muira .gallery { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; }
+  .muira .gallery .photo { flex:0 0 100%; aspect-ratio:4/3; scroll-snap-align:start; }
+  .muira .gallery-wrap { position:relative; }
+  .muira .counter { position:absolute; right:12px; bottom:12px; background:rgba(0,0,0,.65); color:#fff; font-size:13px; padding:2px 10px; border-radius:999px; }
+  .muira .back { position:absolute; left:12px; top:12px; width:44px; height:44px; border-radius:50%; background:#fff; color:#17211F; display:flex; align-items:center; justify-content:center; text-decoration:none; font-size:20px; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+  .muira .detail { padding:16px; }
+  .muira .detail h1 { font-size:22px; margin:6px 0 4px; }
+  .muira .detail .price { font-size:26px; font-weight:800; margin:8px 0 0; }
+  .muira .detail .extra { color:var(--muted); font-size:14px; margin:0 0 16px; }
+  .muira dl.specs { display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; margin:0 0 16px; text-align:center; }
+  .muira dl.specs div { background:var(--soft); border-radius:10px; padding:8px 4px; }
+  .muira dl.specs dt { font-size:12px; color:var(--muted); }
+  .muira dl.specs dd { margin:0; font-weight:800; font-size:18px; }
+  .muira .detail h2 { font-size:18px; margin:20px 0 8px; }
+  .muira .features { columns:2; padding-left:18px; margin:0; font-size:15px; }
+  .muira .sticky-cta { position:sticky; bottom:0; background:var(--bg); border-top:1px solid var(--line); padding:12px 16px; display:flex; align-items:center; gap:12px; }
+  .muira .sticky-cta .btn { flex:1; }
+  .muira .sticky-cta .p { font-weight:800; font-size:15px; line-height:1.2; }
+  .muira .sticky-cta .p small { display:block; color:var(--muted); font-weight:500; font-size:12px; }
+  .muira .site-footer { padding-bottom:32px; }
+  .vh { position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+</style>
+</head>
+<body>
+<div class="doc">
+  <h1>Protótipo de identidade — sites imobiliários de Santarém</h1>
+  <p class="lead">Duas marcas fictícias sobre a mesma base: <strong>Maria Sousa</strong> (Página do Corretor) e <strong>Muiraquitã Imóveis</strong> (Vitrine). Dados, nomes, CRECI e fotos são fictícios; as fotos aqui são marcadores no lugar das imagens de banco livre que entram na implementação. Escolha uma paleta por marca no seletor; o contraste é recalculado na hora.</p>
+  <div class="note">
+    <strong>Briefing aplicado (31/12/2026):</strong> Página “próxima e pessoal”; Vitrine “portal enxuto” com acento regional; só tema claro (o rodapé escuro serve de fundo escuro para a medição); só logotipo em texto. As fontes aqui são as do sistema; a proposta final está na seção “Tipografia”.
+  </div>
+
+  <!-- ===================== MARIA SOUSA ===================== -->
+  <h2>1. Maria Sousa — Página do Corretor</h2>
+  <div class="controls">
+    <fieldset id="pal-maria"><legend>Paleta da Maria Sousa</legend></fieldset>
+    <table class="contrast" id="ct-maria" aria-label="Contraste da paleta da Maria Sousa"></table>
+  </div>
+  <p id="why-maria" class="lead"></p>
+
+  <div class="frames">
+    <div class="frame-wrap">
+      <p>Tela 1 — Página do Corretor (role dentro da moldura)</p>
+      <div class="frame brand maria" id="f-maria">
+        <header class="topbar">
+          <span class="wordmark serif">Maria Sousa</span>
+          <a href="#contato-maria" style="font-weight:600">Contato</a>
+        </header>
+        <main>
+          <section class="hero">
+            <div class="avatar" role="img" aria-label="Foto de Maria Sousa sorrindo, em frente a uma casa">foto<br>da corretora</div>
+            <h1 class="serif">Encontro a casa certa para você em Santarém.</h1>
+            <p class="creci">Maria Sousa · Corretora de imóveis · CRECI-PA 00000-F (fictício)</p>
+            <p class="pitch">Atendo compra e aluguel na Aldeia, Santa Clara e Jardim Santarém. Você me conta o que precisa e eu mostro só o que faz sentido.</p>
+            <div class="actions">
+              <a class="btn" href="#"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 2a7 7 0 1 1-3.6 13l-.3-.2-2.4.6.6-2.3-.2-.4A7 7 0 0 1 12 5Z"/></svg>Chamar no WhatsApp</a>
+              <a class="btn secondary" href="#">Ver no Instagram</a>
+            </div>
+          </section>
+
+          <section class="block">
+            <h2 class="serif">Imóveis em destaque</h2>
+            <div class="cards">
+              <a class="card" href="#"><div class="photo" role="img" aria-label="Fachada de casa térrea com varanda"><span>foto · fachada</span></div><div class="body"><div class="price">R$ 385.000</div><div>Casa com quintal na Aldeia</div><div class="meta">3 quartos · 2 banheiros · 140 m² · venda</div></div></a>
+              <a class="card" href="#"><div class="photo b" role="img" aria-label="Sala de apartamento com janela ampla"><span>foto · sala</span></div><div class="body"><div class="price">R$ 1.800/mês</div><div>Apartamento perto da orla, Centro</div><div class="meta">2 quartos · 1 banheiro · 68 m² · aluguel</div></div></a>
+              <a class="card" href="#"><div class="photo c" role="img" aria-label="Casa de dois andares com garagem"><span>foto · fachada</span></div><div class="body"><div class="price">R$ 520.000</div><div>Sobrado em Santa Clara</div><div class="meta">4 quartos · 3 banheiros · 190 m² · venda</div></div></a>
+            </div>
+            <p style="margin:12px 0 0;font-size:14px;color:var(--muted)">Mostra até 6 imóveis; aqui, 3 para o exemplo.</p>
+          </section>
+
+          <section class="block">
+            <h2 class="serif">Como eu trabalho</h2>
+            <p style="margin:0 0 12px">Respondo no mesmo dia, acompanho a visita e cuido da papelada com o cartório. Sem pressa e sem empurrar imóvel.</p>
+            <ul class="tags" aria-label="Bairros que atendo">
+              <li>Aldeia</li><li>Santa Clara</li><li>Jardim Santarém</li><li>Centro</li><li>Aparecida</li>
+            </ul>
+          </section>
+
+          <section class="block" id="contato-maria">
+            <h2 class="serif">Onde me encontrar</h2>
+            <div class="map" role="img" aria-label="Mapa estático do Centro de Santarém com um marcador no escritório">mapa estático · © colaboradores do OpenStreetMap</div>
+            <p style="margin:0 0 12px">Av. Fictícia, 100 — Centro, Santarém-PA<br>Seg. a sáb., das 8h às 18h</p>
+            <a class="btn secondary" href="#">Abrir no mapa</a>
+          </section>
+        </main>
+        <footer class="site-footer">
+          <p><strong>Maria Sousa</strong> · CRECI-PA 00000-F (fictício)</p>
+          <p class="demo-flag">Site de demonstração: nomes, imóveis e CRECI são fictícios. Fotos: Unsplash e Pexels (créditos).</p>
+          <p>Site feito pela <a href="#">Tapajó Software</a></p>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MUIRAQUITÃ ===================== -->
+  <h2>2. Muiraquitã Imóveis — Vitrine</h2>
+  <div class="controls">
+    <fieldset id="pal-muira"><legend>Paleta da Muiraquitã</legend></fieldset>
+    <table class="contrast" id="ct-muira" aria-label="Contraste da paleta da Muiraquitã"></table>
+  </div>
+  <p id="why-muira" class="lead"></p>
+
+  <div class="frames">
+    <div class="frame-wrap">
+      <p>Tela 2 — Listagem com filtro (o filtro funciona)</p>
+      <div class="frame brand muira" id="f-list">
+        <header class="header"><a class="wordmark" href="#">muiraquitã<small>imóveis</small></a><a href="#" style="font-weight:600">Contato</a></header>
+        <main>
+          <div class="intro"><h1>Imóveis em Santarém</h1></div>
+          <form class="filters" id="filters" aria-label="Filtrar imóveis" onsubmit="return false">
+            <div class="seg full" role="radiogroup" aria-label="Finalidade">
+              <label><input type="radio" name="fin" value="" checked><span>Todos</span></label>
+              <label><input type="radio" name="fin" value="venda"><span>Comprar</span></label>
+              <label><input type="radio" name="fin" value="aluguel"><span>Alugar</span></label>
+            </div>
+            <div class="field"><label for="f-tipo">Tipo</label>
+              <select id="f-tipo" name="tipo"><option value="">Todos</option><option>Casa</option><option>Apartamento</option><option>Terreno</option><option>Sala comercial</option></select></div>
+            <div class="field"><label for="f-bairro">Bairro</label>
+              <select id="f-bairro" name="bairro"><option value="">Todos</option><option>Aldeia</option><option>Aparecida</option><option>Centro</option><option>Diamantino</option><option>Jardim Santarém</option><option>Maracanã</option><option>Santa Clara</option><option>Salé</option></select></div>
+          </form>
+          <p class="count" id="count" role="status" aria-live="polite"></p>
+          <ul class="list" id="list"></ul>
+          <div class="empty" id="empty" hidden>
+            <h2 style="font-size:18px">Nenhum imóvel com esses filtros</h2>
+            <p>Tente outro bairro ou tire um dos filtros.</p>
+            <button class="btn secondary" type="button" id="clear">Limpar filtros</button>
+          </div>
+        </main>
+        <footer class="site-footer">
+          <p><strong>Muiraquitã Imóveis</strong> · CRECI-PA 00000-J (fictício)</p>
+          <p class="demo-flag">Site de demonstração: imobiliária, imóveis e CRECI fictícios.</p>
+          <p>Site feito pela <a href="#">Tapajó Software</a></p>
+        </footer>
+      </div>
+    </div>
+
+    <div class="frame-wrap">
+      <p>Tela 3 — Página do imóvel (arraste a galeria)</p>
+      <div class="frame brand muira" id="f-detail">
+        <main>
+          <div class="gallery-wrap">
+            <div class="gallery" id="gallery" tabindex="0" aria-label="Galeria de fotos, 4 fotos. Use as setas ou arraste.">
+              <div class="photo" role="img" aria-label="Fachada da casa com muro baixo"><span>foto 1 · fachada</span></div>
+              <div class="photo b" role="img" aria-label="Sala integrada à cozinha"><span>foto 2 · sala</span></div>
+              <div class="photo c" role="img" aria-label="Suíte com janela para o quintal"><span>foto 3 · suíte</span></div>
+              <div class="photo d" role="img" aria-label="Quintal com mangueira"><span>foto 4 · quintal</span></div>
+            </div>
+            <a class="back" href="#" aria-label="Voltar para a lista">←</a>
+            <span class="counter" id="counter" aria-hidden="true">1 / 4</span>
+          </div>
+          <div class="detail">
+            <span class="badge">Venda · Casa</span>
+            <h1>Casa com quintal e mangueira na Aldeia</h1>
+            <div style="color:var(--muted);font-size:14px">Aldeia, Santarém · código MI-012</div>
+            <p class="price">R$ 385.000</p>
+            <p class="extra">IPTU R$ 620/ano</p>
+            <dl class="specs">
+              <div><dt>Quartos</dt><dd>3</dd></div>
+              <div><dt>Banheiros</dt><dd>2</dd></div>
+              <div><dt>Vagas</dt><dd>2</dd></div>
+              <div><dt>Área</dt><dd>140<small style="font-size:12px"> m²</small></dd></div>
+            </dl>
+            <h2>Sobre o imóvel</h2>
+            <p style="margin:0">Casa térrea em rua calma, a duas quadras da Av. Fictícia. Sala integrada, suíte com janela para o quintal e área coberta para dois carros.</p>
+            <h2>Características</h2>
+            <ul class="features"><li>Quintal</li><li>Área de serviço</li><li>Ar-condicionado</li><li>Portão elétrico</li><li>Suíte</li><li>Rua calçada</li></ul>
+          </div>
+        </main>
+        <div class="sticky-cta">
+          <div class="p">R$ 385.000<small>MI-012</small></div>
+          <a class="btn" href="#"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm0 2a7 7 0 1 1-3.6 13l-.3-.2-2.4.6.6-2.3-.2-.4A7 7 0 0 1 12 5Z"/></svg>Tenho interesse</a>
+        </div>
+        <footer class="site-footer">
+          <p><strong>Muiraquitã Imóveis</strong> · CRECI-PA 00000-J (fictício)</p>
+          <p class="demo-flag">Site de demonstração. Fotos: Unsplash (créditos na página).</p>
+          <p>Site feito pela <a href="#">Tapajó Software</a></p>
+        </footer>
+      </div>
+      <p style="font-weight:400;font-size:14px;color:var(--p-muted)">Mensagem pré-preenchida do botão: “Olá! Tenho interesse no imóvel MI-012 — Casa com quintal e mangueira na Aldeia.”</p>
+    </div>
+  </div>
+
+  <!-- ===================== RESTO ===================== -->
+  <h2>3. Tipografia proposta (fontes livres, servidas pelo próprio site)</h2>
+  <ul>
+    <li><strong>Maria Sousa:</strong> títulos e logotipo em <em>Fraunces</em> (OFL; serifa suave, calorosa), texto em <em>Source Sans 3</em> (OFL). Alternativa do sistema: Georgia / system-ui.</li>
+    <li><strong>Muiraquitã:</strong> uma fonte só, <em>Figtree</em> (OFL; geométrica, compacta, números legíveis para preço), com o logotipo em peso 800 e “imóveis” em 500. Alternativa do sistema: system-ui.</li>
+    <li>Corpo de 16 px no celular, entrelinha 1,5, blocos com no máximo ~70 caracteres.</li>
+  </ul>
+
+  <h2>4. Revisão de usabilidade (heurísticas de Nielsen no fluxo principal)</h2>
+  <p>Fluxo: o lead abre o link no celular → filtra “Alugar · Casa · Aldeia” → abre um imóvel → toca em “Tenho interesse” → cai no WhatsApp com a mensagem pronta.</p>
+  <ol>
+    <li><strong>Filtrar — status visível:</strong> sem retorno, a pessoa não sabe se o filtro funcionou. <em>Corrigido:</em> contagem “N imóveis” atualizada e anunciada (região <code>aria-live</code>).</li>
+    <li><strong>Filtro vazio — ajudar a se recuperar de erros:</strong> lista em branco parece site quebrado. <em>Corrigido:</em> estado vazio que diz o que fazer e o botão “Limpar filtros”.</li>
+    <li><strong>Filtrar — linguagem do usuário:</strong> “Venda/Aluguel” é a visão do corretor. <em>Corrigido:</em> o filtro diz “Comprar / Alugar”; a etiqueta do imóvel mantém “Venda”, que é o padrão dos portais.</li>
+    <li><strong>Imóvel — controle e liberdade:</strong> sem cabeçalho, a pessoa fica presa na galeria. <em>Corrigido:</em> botão “Voltar para a lista” sobre a foto, com 44 px.</li>
+    <li><strong>Imóvel — reconhecer em vez de lembrar:</strong> ao rolar até a descrição, o preço e o botão somem. <em>Corrigido:</em> barra fixa com preço, código e “Tenho interesse”.</li>
+    <li><strong>WhatsApp — prevenção de erros:</strong> o corretor não sabe de qual imóvel se trata. <em>Corrigido:</em> mensagem pré-preenchida com código e título.</li>
+    <li><strong>Galeria — status visível:</strong> sem contador, não se sabe quantas fotos há. <em>Corrigido:</em> contador “1 / 4”. <em>Pendente para a implementação:</em> setas visíveis no computador e navegação por teclado (o protótipo só rola).</li>
+    <li><strong>Página da Maria — design minimalista:</strong> duas ações iguais disputam atenção. <em>Corrigido:</em> WhatsApp é o botão cheio; Instagram é o secundário.</li>
+  </ol>
+
+  <h2>5. Referências verificadas (31/12/2026, navegador interno, sem conta)</h2>
+  <ul>
+    <li><strong>QuintoAndar</strong> (listagem de aluguel): card com “aluguel” e “total” separados, uma linha de ficha “30 m² · 1 quarto” e rua + bairro. <em>Pegar:</em> ficha numa linha só e o total no aluguel. <em>Evitar:</em> excesso de selos (“Exclusivo”, “Em breve”, “Baixou o preço”) no mesmo card.</li>
+    <li><strong>ZAP Imóveis</strong> (venda em Santarém): título com a contagem (“69 imóveis…”), links por bairro e blocos de texto sobre a cidade para SEO local. <em>Pegar:</em> contagem no título e texto local para SEO. <em>Evitar:</em> espaços de publicidade no meio da lista. Os cards não apareceram na leitura como texto.</li>
+    <li><strong>Loft</strong> (listagem no celular): contagem como título, filtros em chips com o número de filtros ativos, foto grande no card e barra inferior. <em>Pegar:</em> mostrar quantos filtros estão ativos. <em>Evitar:</em> o banner de cookies cobrindo metade da tela, que é justamente o que o nosso site não terá.</li>
+    <li><strong>Airbnb</strong> (página de um anúncio em Santarém): galeria em tela cheia com contador “1 / 5”, botões de voltar e compartilhar sobre a foto, título e ficha numa linha. <em>Pegar:</em> contador, voltar sobre a foto e ficha resumida. <em>Evitar:</em> aviso de “use o aplicativo” no topo.</li>
+    <li><strong>Zillow</strong> (listagem em Austin): o preço vem primeiro e maior, depois a ficha compacta (quartos, banheiros, área) e o endereço; setas de foto no card. <em>Pegar:</em> preço como primeira informação. <em>Evitar:</em> ler texto legal de MLS (não se aplica).</li>
+    <li><strong>Linktree</strong> (página de perfil, fora do domínio): foto, nome, frase curta, ícones sociais e botões grandes empilhados. <em>Pegar:</em> topo da Página da Maria (foto, nome, frase e botões empilhados). <em>Evitar:</em> visual de “lista de links”, porque a Página precisa mostrar imóveis.</li>
+    <li><strong>Idealista</strong>: <em>não verificado</em> (verificação anti-robô bloqueou a página).</li>
+  </ul>
+  <p class="lead">Nenhum site de imobiliária de Santarém foi usado como referência, porque são os leads.</p>
+</div>
+
+<script>
+  const PALETTES = {
+    maria: {
+      terracota: { name:"Terracota (recomendada)", bg:"#FBF7F2", surface:"#FFFFFF", text:"#2B211C", muted:"#6B5A50", accent:"#A84B25", onAccent:"#FFFFFF", link:"#A84B25", dark:"#2B211C", onDark:"#FBF7F2", accentOnDark:"#F0A27E", soft:"#F1E7DC",
+        why:"Terracota recomendada: cor quente de telha e de barro, próxima e pessoal como pede o briefing, fácil de diferenciar do verde da Muiraquitã e com o botão de WhatsApp em 5,7:1." },
+      mata: { name:"Verde-mata", bg:"#F6F8F5", surface:"#FFFFFF", text:"#1E2A24", muted:"#55645B", accent:"#2F6B4F", onAccent:"#FFFFFF", link:"#2F6B4F", dark:"#1E2A24", onDark:"#F6F8F5", accentOnDark:"#8FD1AE", soft:"#E4ECE6",
+        why:"Verde-mata: calmo e regional, mas fica perto demais do verde da Muiraquitã; as duas demos lado a lado pareceriam a mesma marca." },
+      sol: { name:"Sol do Tapajós", bg:"#FFFBF2", surface:"#FFFFFF", text:"#2A2416", muted:"#665C47", accent:"#E0A526", onAccent:"#2A2416", link:"#7A5400", dark:"#2A2416", onDark:"#FFFBF2", accentOnDark:"#E0A526", soft:"#F6EBCF",
+        why:"Sol do Tapajós: alegre e chamativo, mas o botão amarelo contra o fundo creme fica em 2,1:1 (abaixo dos 3:1 de componente), só funciona com texto escuro por cima e não serve como cor de link (precisa de um segundo tom, #7A5400). Reprova como está." }
+    },
+    muira: {
+      jade: { name:"Jade (recomendada)", bg:"#F7F8F7", surface:"#FFFFFF", text:"#17211F", muted:"#55635F", accent:"#0F6B5C", onAccent:"#FFFFFF", link:"#0F6B5C", dark:"#10201C", onDark:"#F7F8F7", accentOnDark:"#6FD3BE", soft:"#E7F1EE",
+        why:"Jade recomendada: o muiraquitã é uma pedra verde, então a cor conta a história do nome; fundo neutro deixa a foto como protagonista (portal enxuto) e o acento passa com folga (6,4:1)." },
+      rio: { name:"Rio e areia", bg:"#F8F7F3", surface:"#FFFFFF", text:"#1A2230", muted:"#5A6170", accent:"#1D5C8C", onAccent:"#FFFFFF", link:"#1D5C8C", dark:"#152033", onDark:"#F8F7F3", accentOnDark:"#8CC2EC", soft:"#E6EDF3",
+        why:"Rio e areia: azul passa confiança e lembra o rio, mas é o azul dos grandes portais e de banco; perde a identidade regional." },
+      noite: { name:"Mata fechada", bg:"#F6F5F1", surface:"#FFFFFF", text:"#1C2420", muted:"#5B625D", accent:"#2D4A3E", onAccent:"#FFFFFF", link:"#2D4A3E", dark:"#1C2420", onDark:"#F6F5F1", accentOnDark:"#D4A74A", soft:"#E6E9E4",
+        why:"Mata fechada: sóbria e elegante, com dourado no rodapé, mas o verde quase preto deixa os botões pesados e menos convidativos no celular." }
+    }
+  };
+
+  const lum = hex => { const c=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
+  const ratio = (a,b) => { const x=lum(a), y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
+
+  function renderContrast(table, p) {
+    const rows = [
+      ["Texto sobre o fundo claro", p.text, p.bg, 4.5],
+      ["Texto secundário sobre o fundo claro", p.muted, p.bg, 4.5],
+      ["Link sobre o fundo claro", p.link, p.bg, 4.5],
+      ["Texto do botão sobre o acento", p.onAccent, p.accent, 4.5],
+      ["Botão (acento) contra o fundo claro", p.accent, p.bg, 3],
+      ["Texto sobre o fundo escuro (rodapé)", p.onDark, p.dark, 4.5],
+      ["Link sobre o fundo escuro (rodapé)", p.accentOnDark, p.dark, 4.5],
+    ];
+    table.innerHTML = "<tr><th>Par</th><th>Contraste</th><th>Mínimo</th></tr>" + rows.map(([label,a,b,min]) => {
+      const r = ratio(a,b); const pass = r >= min;
+      return `<tr><td>${label}</td><td>${r.toFixed(2)}:1</td><td class="${pass?"ok":"fail"}">${pass?"passa":"não passa"} (${min}:1)</td></tr>`;
+    }).join("");
+  }
+
+  function applyPalette(brand, key) {
+    const p = PALETTES[brand][key];
+    const targets = brand === "maria" ? [document.getElementById("f-maria")] : [document.getElementById("f-list"), document.getElementById("f-detail")];
+    const map = { "--bg":p.bg, "--surface":p.surface, "--text":p.text, "--muted":p.muted, "--accent":p.accent, "--on-accent":p.onAccent, "--link":p.link, "--dark":p.dark, "--on-dark":p.onDark, "--accent-on-dark":p.accentOnDark, "--soft":p.soft };
+    targets.forEach(t => Object.entries(map).forEach(([k,v]) => t.style.setProperty(k, v)));
+    renderContrast(document.getElementById("ct-" + brand), p);
+    document.getElementById("why-" + brand).textContent = p.why;
+  }
+
+  function buildSelector(brand) {
+    const fs = document.getElementById("pal-" + brand);
+    Object.entries(PALETTES[brand]).forEach(([key, p], i) => {
+      const label = document.createElement("label");
+      const sw = [p.bg, p.text, p.accent, p.dark, p.soft].map(c => `<i style="background:${c}"></i>`).join("");
+      label.innerHTML = `<input type="radio" name="pal-${brand}" value="${key}" ${i===0?"checked":""}> <span class="swatches" aria-hidden="true">${sw}</span> ${p.name}`;
+      label.querySelector("input").addEventListener("change", () => applyPalette(brand, key));
+      fs.appendChild(label);
+    });
+    applyPalette(brand, Object.keys(PALETTES[brand])[0]);
+  }
+  buildSelector("maria");
+  buildSelector("muira");
+
+  /* ---------- Listagem com filtro (dados fictícios) ---------- */
+  const IMOVEIS = [
+    { cod:"MI-012", tipo:"Casa", fin:"venda", bairro:"Aldeia", titulo:"Casa com quintal e mangueira", preco:"R$ 385.000", meta:"3 quartos · 2 banheiros · 140 m²", cls:"" },
+    { cod:"MI-004", tipo:"Apartamento", fin:"aluguel", bairro:"Centro", titulo:"Apartamento perto da orla", preco:"R$ 1.800/mês", meta:"2 quartos · 1 banheiro · 68 m²", cls:"b" },
+    { cod:"MI-019", tipo:"Casa", fin:"aluguel", bairro:"Aldeia", titulo:"Casa térrea com garagem", preco:"R$ 2.300/mês", meta:"3 quartos · 2 banheiros · 120 m²", cls:"c" },
+    { cod:"MI-021", tipo:"Terreno", fin:"venda", bairro:"Salé", titulo:"Terreno plano de esquina", preco:"R$ 160.000", meta:"360 m²", cls:"d" },
+    { cod:"MI-007", tipo:"Casa", fin:"venda", bairro:"Santa Clara", titulo:"Sobrado com varanda", preco:"R$ 520.000", meta:"4 quartos · 3 banheiros · 190 m²", cls:"" },
+    { cod:"MI-015", tipo:"Sala comercial", fin:"aluguel", bairro:"Centro", titulo:"Sala térrea na rua do comércio", preco:"R$ 2.900/mês", meta:"1 banheiro · 45 m²", cls:"b" },
+    { cod:"MI-026", tipo:"Apartamento", fin:"venda", bairro:"Jardim Santarém", titulo:"Apartamento com sacada", preco:"R$ 310.000", meta:"2 quartos · 2 banheiros · 72 m²", cls:"c" },
+    { cod:"MI-030", tipo:"Casa", fin:"aluguel", bairro:"Maracanã", titulo:"Casa com área coberta", preco:"R$ 1.500/mês", meta:"2 quartos · 1 banheiro · 90 m²", cls:"d" },
+  ];
+  const form = document.getElementById("filters");
+  function renderList() {
+    const fin = form.fin.value, tipo = form.tipo.value, bairro = form.bairro.value;
+    const items = IMOVEIS.filter(i => (!fin || i.fin === fin) && (!tipo || i.tipo === tipo) && (!bairro || i.bairro === bairro));
+    document.getElementById("list").innerHTML = items.map(i => `
+      <li class="item"><a href="#">
+        <div class="photo ${i.cls}" role="img" aria-label="Foto do imóvel ${i.cod}"><span>foto</span></div>
+        <div class="body"><span class="badge">${i.fin === "venda" ? "Venda" : "Aluguel"} · ${i.tipo}</span>
+          <div class="price">${i.preco}</div><div class="where">${i.titulo}, ${i.bairro}</div><div class="meta">${i.meta}</div></div>
+      </a></li>`).join("");
+    const active = [fin, tipo, bairro].filter(Boolean).length;
+    document.getElementById("count").textContent = `${items.length} ${items.length === 1 ? "imóvel" : "imóveis"}` + (active ? ` · ${active} ${active === 1 ? "filtro ativo" : "filtros ativos"}` : "");
+    document.getElementById("empty").hidden = items.length > 0;
+  }
+  form.addEventListener("change", renderList);
+  document.getElementById("clear").addEventListener("click", () => { form.reset(); renderList(); });
+  renderList();
+
+  /* ---------- Contador da galeria ---------- */
+  const gallery = document.getElementById("gallery");
+  gallery.addEventListener("scroll", () => {
+    const n = Math.round(gallery.scrollLeft / gallery.clientWidth) + 1;
+    document.getElementById("counter").textContent = `${n} / ${gallery.children.length}`;
+  });
+</script>
+</body>
+</html>

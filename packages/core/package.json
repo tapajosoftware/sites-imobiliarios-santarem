@@ -1,0 +1,9 @@
+{
+  "name": "@sites/core",
+  "private": true,
+  "type": "module",
+  "description": "Núcleo compartilhado: formato do imóvel, componentes e utilitários dos dois sites.",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}
