@@ -4,6 +4,13 @@
   "type": "module",
   "description": "Núcleo compartilhado: formato do imóvel, componentes e utilitários dos dois sites.",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./carregador": "./src/carregador.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "astro": "^7.5.5"
   }
 }
