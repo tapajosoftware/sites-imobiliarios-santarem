@@ -1,0 +1,49 @@
+---
+import IconeWhatsApp from "./IconeWhatsApp.astro";
+
+interface Props {
+  /** Link pronto, montado com `linkWhatsApp`. */
+  href: string;
+  rotulo: string;
+}
+
+const { href, rotulo } = Astro.props;
+---
+
+<a class="botao-whatsapp" href={href} target="_blank" rel="noopener">
+  <IconeWhatsApp />
+  <span>{rotulo}</span>
+  <span class="somente-leitor">(abre o WhatsApp em nova aba)</span>
+</a>
+
+<style>
+  .botao-whatsapp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    padding: 0.75rem 1.25rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    text-decoration: none;
+  }
+  .botao-whatsapp:hover {
+    background: var(--accent-hover, var(--accent));
+  }
+  .botao-whatsapp:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .somente-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
