@@ -1,0 +1,44 @@
+---
+import IconeInstagram from "./IconeInstagram.astro";
+
+interface Props {
+  usuario: string;
+  /** Em demonstração, o perfil fica em texto: alguém pode criar esse perfil depois (spec 0002). */
+  demonstracao: boolean;
+}
+
+const { usuario, demonstracao } = Astro.props;
+---
+
+{demonstracao ? (
+  <p class="instagram-texto">
+    <IconeInstagram />
+    <span>
+      <span class="somente-leitor">Instagram: </span>@{usuario}
+    </span>
+  </p>
+) : (
+  <a
+    class="botao botao--secundario"
+    href={`https://www.instagram.com/${usuario}/`}
+    target="_blank"
+    rel="noopener"
+  >
+    <IconeInstagram />
+    Ver no Instagram
+    <span class="somente-leitor">(abre em nova aba)</span>
+  </a>
+)}
+
+<style>
+  .instagram-texto {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    margin: 0;
+    color: var(--muted);
+    font-weight: 600;
+  }
+</style>
