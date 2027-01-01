@@ -1,12 +1,9 @@
 import { formatarPreco } from "./preco";
-import type { finalidades, statusDoImovel, tiposDeImovel } from "./imovel";
-
-type Finalidade = (typeof finalidades)[number];
-type Status = (typeof statusDoImovel)[number];
+import type { Finalidade, StatusDoImovel as Status, TipoDeImovel } from "./valores";
 
 /** Campos do imóvel que o anúncio (card e página) usa. */
 export interface ImovelDoAnuncio {
-  tipo: (typeof tiposDeImovel)[number];
+  tipo: TipoDeImovel;
   finalidade: Finalidade;
   preco: number;
   quartos: number;
