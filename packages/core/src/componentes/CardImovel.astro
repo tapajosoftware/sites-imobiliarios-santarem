@@ -22,9 +22,11 @@ interface Props {
   /** Nível do título do card, para seguir a hierarquia da página. */
   nivel?: 2 | 3;
   novaAba?: boolean;
+  /** Foto visível na primeira tela (candidata a LCP): carrega já e com prioridade. */
+  prioridade?: boolean;
 }
 
-const { imovel, href, avisoDoLink, nivel = 3, novaAba = false } = Astro.props;
+const { imovel, href, avisoDoLink, nivel = 3, novaAba = false, prioridade = false } = Astro.props;
 const [capa] = imovel.fotos;
 const Titulo = `h${nivel}` as const;
 ---
@@ -38,6 +40,7 @@ const Titulo = `h${nivel}` as const;
       widths={[360, 560, 800]}
       sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 100vw"
       class="card-imovel__foto"
+      {...(prioridade ? { loading: "eager", fetchpriority: "high" } : {})}
     />
   )}
   <div class="card-imovel__corpo">
