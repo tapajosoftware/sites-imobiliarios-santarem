@@ -4,6 +4,7 @@ import {
   fichaDoImovel,
   precoDoAnuncio,
   rotuloDaFinalidade,
+  rotuloDoTipo,
   selecionarDestaques,
 } from "./anuncio";
 
@@ -56,6 +57,13 @@ describe("rotuloDaFinalidade e estaAnunciavel", () => {
     ["alugado", false],
   ] as const)("%s anunciável: %s", (status, esperado) => {
     expect(estaAnunciavel(status)).toBe(esperado);
+  });
+});
+
+describe("rotuloDoTipo", () => {
+  it("escreve o tipo como o visitante lê", () => {
+    expect(rotuloDoTipo("sala-comercial")).toBe("Sala comercial");
+    expect(rotuloDoTipo("chacara")).toBe("Chácara");
   });
 });
 

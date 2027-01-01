@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./carregador": "./src/carregador.ts",
-    "./componentes/*": "./src/componentes/*"
+    "./componentes/*": "./src/componentes/*",
+    "./filtro": "./src/filtro.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

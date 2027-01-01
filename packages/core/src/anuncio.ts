@@ -47,6 +47,20 @@ export function rotuloDaFinalidade(finalidade: Finalidade): string {
   return rotulosDaFinalidade[finalidade];
 }
 
+const rotulosDoTipo: Record<TipoDeImovel, string> = {
+  casa: "Casa",
+  apartamento: "Apartamento",
+  terreno: "Terreno",
+  "sala-comercial": "Sala comercial",
+  "ponto-comercial": "Ponto comercial",
+  chacara: "Chácara",
+};
+
+/** Nome do tipo como o visitante lê ("Sala comercial", "Chácara"). */
+export function rotuloDoTipo(tipo: TipoDeImovel): string {
+  return rotulosDoTipo[tipo];
+}
+
 /** Só aparece no site o que ainda pode ser negociado. */
 export function estaAnunciavel(status: Status): boolean {
   return status === "disponivel" || status === "reservado";
