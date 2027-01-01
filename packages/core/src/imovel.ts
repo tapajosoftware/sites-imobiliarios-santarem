@@ -1,15 +1,7 @@
 import { z } from "zod";
+import { finalidades, statusDoImovel, tiposDeImovel } from "./valores";
 
-export const tiposDeImovel = [
-  "casa",
-  "apartamento",
-  "terreno",
-  "sala-comercial",
-  "ponto-comercial",
-  "chacara",
-] as const;
-export const finalidades = ["venda", "aluguel"] as const;
-export const statusDoImovel = ["disponivel", "reservado", "vendido", "alugado"] as const;
+export { finalidades, statusDoImovel, tiposDeImovel };
 
 /** Formato de endereço: minúsculas, números e hífens (ex.: `mq-014`). */
 export const formatoDoCodigo = /^[a-z0-9]+(-[a-z0-9]+)*$/;
