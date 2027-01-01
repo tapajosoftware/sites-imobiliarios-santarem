@@ -18,3 +18,4 @@ export {
   type ImovelDoAnuncio,
 } from "./anuncio";
 export { creditosDasFotos, type Credito } from "./creditos";
+export { dadosEstruturados, jsonParaScript } from "./seo";

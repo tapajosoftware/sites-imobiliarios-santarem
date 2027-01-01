@@ -1,5 +1,12 @@
 ---
-import { creditosDasFotos, linkWhatsApp, mensagemDoImovel, selecionarDestaques } from "@sites/core";
+import {
+  creditosDasFotos,
+  dadosEstruturados,
+  jsonParaScript,
+  linkWhatsApp,
+  mensagemDoImovel,
+  selecionarDestaques,
+} from "@sites/core";
 import BotaoWhatsApp from "@sites/core/componentes/BotaoWhatsApp.astro";
 import CardImovel from "@sites/core/componentes/CardImovel.astro";
 import { getImage, Image, Picture } from "astro:assets";
@@ -10,7 +17,7 @@ import Instagram from "../components/Instagram.astro";
 import { conteudo } from "../conteudo";
 import Base from "../layouts/Base.astro";
 import { marca } from "../marca";
-import { dadosEstruturados, descricaoDaPagina, jsonParaScript, linkDoMapa } from "../seo";
+import { descricaoDaPagina, linkDoMapa } from "../seo";
 
 const imoveis = (await getCollection("imoveis")).map((entrada) => entrada.data);
 const destaques = selecionarDestaques(imoveis);
