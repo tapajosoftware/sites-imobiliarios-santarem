@@ -6,9 +6,11 @@
   --text: #17211f;
   --muted: #55635f;
   --accent: #0f6b5c;
+  --accent-hover: #0b5449;
   --on-accent: #ffffff;
   --link: #0f6b5c;
   --soft: #e7f1ee;
+  --line: rgb(23 33 31 / 12%);
   --dark: #10201c;
   --on-dark: #f7f8f7;
   --accent-on-dark: #6fd3be;
