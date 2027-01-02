@@ -22,6 +22,7 @@ export {
   type CustosDoAnuncio,
   type ImovelDoAnuncio,
 } from "./anuncio";
+export { configDoBeacon, SCRIPT_DO_BEACON } from "./analytics";
 export { creditosDasFotos, type Credito } from "./creditos";
 export { dadosDoAnuncio, dadosEstruturados, jsonParaScript } from "./seo";
 export {

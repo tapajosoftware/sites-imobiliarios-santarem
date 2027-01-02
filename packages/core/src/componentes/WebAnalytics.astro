@@ -1,0 +1,13 @@
+---
+import { configDoBeacon, SCRIPT_DO_BEACON } from "../analytics";
+
+interface Props {
+  /** Token público do site no Cloudflare Web Analytics; sem ele, nada é carregado. */
+  token?: string | undefined;
+}
+
+const config = configDoBeacon(Astro.props.token);
+---
+
+{/* Igual ao trecho do painel: `type="module"` carrega sem bloquear a página. */}
+{config && <script is:inline type="module" src={SCRIPT_DO_BEACON} data-cf-beacon={config} />}

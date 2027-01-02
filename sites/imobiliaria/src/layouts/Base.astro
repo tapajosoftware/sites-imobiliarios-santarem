@@ -1,5 +1,7 @@
 ---
+import WebAnalytics from "@sites/core/componentes/WebAnalytics.astro";
 import { Font } from "astro:assets";
+import { PUBLIC_CF_WEB_ANALYTICS_TOKEN } from "astro:env/client";
 import "../styles/tokens.css";
 import "../styles/base.css";
 import { marca } from "../marca";
@@ -60,5 +62,6 @@ const canonica = new URL(Astro.url.pathname, Astro.site).href;
   </head>
   <body>
     <slot />
+    <WebAnalytics token={PUBLIC_CF_WEB_ANALYTICS_TOKEN} />
   </body>
 </html>
