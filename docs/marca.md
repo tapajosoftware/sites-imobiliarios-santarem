@@ -92,3 +92,24 @@ Alvo de toque de 44 px, foco visível em 3 px no acento, corpo de 16 px com entr
   - Evitar: visual de lista de links.
 - **Idealista:** não verificado, porque a verificação anti-robô bloqueou a página.
 - Sites de imobiliárias de Santarém não foram usados como referência, porque são potenciais clientes.
+
+## Revisão de impacto (2027-01-02)
+
+Protótipo aprovado: [`docs/design/prototipo-impacto.html`](design/prototipo-impacto.html). Paletas, fontes, tom de voz e logo da ADR 0007 não mudam; muda a primeira impressão, na direção **"Santarém em primeiro plano"**:
+
+- **Topo com paisagem real de Santarém** e véu na cor escura da marca (no mínimo 70% sob o texto: branco a 5,8:1 na Terracota e 6,2:1 na Jade, no pior pixel da foto). Página: orla ao pôr do sol, em tela cheia. Vitrine: faixa curta de Alter do Chão, com o filtro num cartão sobre a foto.
+- **Título com escala de cartaz** (`clamp`, de 40 a 72 px) e preço de 22 a 26 px; no computador, o primeiro destaque da Página tem tamanho duplo.
+- **Sinais de confiança:** cartão da corretora (CRECI e três números, em linhas), "Como eu trabalho" em 3 passos, depoimento com o rótulo "exemplo (fictício)"; na Vitrine, contagem, "atualizado em" (vindo dos dados) e "Resposta pelo WhatsApp".
+- **Fotos:** uma foto única por imóvel, com cara do Norte (casa térrea com varanda, muro, quintal arborizado, prédio baixo); nada de vila europeia nem resort. Moldura de foto com fundo `--soft` enquanto carrega.
+- **Movimento:** só CSS e no máximo um efeito por momento (foto do topo assenta, cards aparecem ao rolar, transição nativa entre a lista e a ficha). Acima da dobra anima só `transform`, nunca `opacity` (LCP). Nada de `<ClientRouter />`. Tudo desliga com `prefers-reduced-motion`.
+- **Velocidade à vista:** selo "Esta página carregou em X s no seu aparelho" no rodapé, medido no próprio aparelho.
+- **Demo personalizada:** nada de nome de prospect no link nem em página gerada (dados de lead real e risco de se passar por uma empresa real). Aprovado o "Ver com a minha marca": o lead digita o nome no próprio aparelho e escolhe entre 4 paletas com contraste medido (Jade, Rio `#1D5C8C`, Açaí `#6A2C5B`, Terra `#8A4B16`); nada vai para a URL, o servidor ou o Analytics.
+
+### Referências (verificadas em 2027-01-02, navegador interno, sem conta)
+
+- **Compass** (início): pegar a busca sobre a foto cheia e um número concreto como argumento; evitar o carrossel horizontal de cards.
+- **Lopes** (início): contraexemplo; o topo ficou em branco enquanto carregava e o aviso de cookies cobre o rodapé.
+- **MDN, `@view-transition`:** transição entre documentos só com CSS (Baseline 2026).
+- **Astro, View transitions:** a transição nativa não adiciona JavaScript; o `<ClientRouter />` é opcional e vira SPA.
+- **Wikimedia Commons:** "Crepúsculo", de Wellington-stm (CC BY 2.0), e Alter do Chão, de Tiago Silveira/MTur (domínio público, crédito pedido).
+- **Sotheby's International Realty:** não verificado (a página abriu em branco).

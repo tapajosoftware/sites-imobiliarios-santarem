@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo de impacto</title>
+<style>
+  /* ---------- Página do protótipo (fora das molduras) ---------- */
+  :root { color-scheme: light; --p-bg:#EEEDEA; --p-text:#1F1F1F; --p-muted:#5C5C5C; --p-line:#D3D1CC; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--p-bg); color:var(--p-text); font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .doc { max-width: 1240px; margin: 0 auto; padding: 32px 16px 80px; }
+  .doc > h1 { font-size: 28px; margin: 0 0 8px; }
+  .doc > h2 { font-size: 22px; margin: 48px 0 8px; padding-top: 16px; border-top: 1px solid var(--p-line); }
+  .doc > h3 { font-size: 17px; margin: 24px 0 8px; }
+  .doc > p, .doc > ul > li, .doc > ol > li { max-width: 80ch; }
+  .lead { color: var(--p-muted); }
+  .note { background:#fff; border:1px solid var(--p-line); border-radius:8px; padding:12px 16px; max-width:80ch; }
+  .tag-novo { display:inline-block; font-size:12px; font-weight:700; background:#FFF1C2; color:#5A4300; border-radius:4px; padding:1px 6px; vertical-align:middle; }
+  table.t { border-collapse:collapse; background:#fff; font-size:14px; width:100%; max-width:1000px; }
+  table.t th, table.t td { border:1px solid var(--p-line); padding:6px 10px; text-align:left; vertical-align:top; }
+  .controls { display:flex; flex-wrap:wrap; gap:12px 24px; align-items:flex-start; margin:16px 0; }
+  .controls fieldset { border:1px solid var(--p-line); border-radius:8px; padding:8px 12px 12px; margin:0; background:#fff; }
+  .controls legend { font-weight:600; padding:0 4px; }
+  .controls label { display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; }
+  .controls button, .controls input[type=text] { min-height:44px; font:inherit; padding:0 14px; border-radius:8px; border:1px solid #9a968f; background:#fff; }
+  .frames { display:flex; flex-wrap:wrap; gap:32px; margin-top:16px; align-items:flex-start; }
+  .frame-wrap > p { margin:0 0 8px; font-weight:600; }
+  .frame { width:375px; max-width:100%; height:780px; overflow-y:auto; border:10px solid #1F1F1F; border-radius:36px; position:relative; background:#fff; }
+  .desk-wrap { width:100%; }
+  .desk { border:8px solid #1F1F1F; border-radius:12px; overflow:hidden; background:#fff; }
+  .desk-inner { width:1440px; height:900px; overflow-y:auto; transform-origin: top left; }
+
+  /* ---------- Tokens das marcas (iguais aos tokens.css de hoje) ---------- */
+  .site { container-type: inline-size; color:var(--text); background:var(--bg); font-size:16px; line-height:1.5; min-height:100%; }
+  .maria { --bg:#FBF7F2; --surface:#fff; --text:#2B211C; --muted:#6B5A50; --accent:#A84B25; --accent-hover:#8F3F1F; --on-accent:#fff; --link:#A84B25; --soft:#F1E7DC; --line:rgb(43 33 28 / 12%); --dark:#2B211C; --on-dark:#FBF7F2; --accent-on-dark:#F0A27E; --veu: 43 33 28;
+           --fonte-titulo: "Fraunces", Georgia, "Iowan Old Style", serif; --fonte-texto: "Source Sans 3", system-ui, sans-serif; font-family: var(--fonte-texto); }
+  .muira { --bg:#F7F8F7; --surface:#fff; --text:#17211F; --muted:#55635F; --accent:#0F6B5C; --accent-hover:#0B5449; --on-accent:#fff; --link:#0F6B5C; --soft:#E7F1EE; --line:rgb(23 33 31 / 12%); --dark:#10201C; --on-dark:#F7F8F7; --accent-on-dark:#6FD3BE; --veu: 16 32 28;
+           --fonte-titulo: "Figtree", system-ui, sans-serif; --fonte-texto: "Figtree", system-ui, sans-serif; font-family: var(--fonte-texto); }
+
+  /* Tokens novos propostos para a #10 (raio, espaço, sombra, tipografia, movimento) */
+  .site { --raio-s:8px; --raio-m:16px; --raio-l:24px; --raio-pilula:999px;
+          --esp-1:4px; --esp-2:8px; --esp-3:12px; --esp-4:16px; --esp-5:24px; --esp-6:32px; --esp-7:48px; --esp-8:72px;
+          --sombra-1: 0 1px 2px rgb(0 0 0 / 6%), 0 2px 8px rgb(0 0 0 / 6%);
+          --sombra-2: 0 8px 24px rgb(0 0 0 / 12%);
+          --texto-display: clamp(2.5rem, 1.6rem + 4.2cqi, 4.5rem);
+          --texto-h2: clamp(1.625rem, 1.3rem + 1.4cqi, 2.25rem);
+          --texto-preco: clamp(1.375rem, 1.2rem + .6cqi, 1.625rem);
+          --dur-curta: 180ms; --dur-media: 420ms; --dur-longa: 1200ms; --curva: cubic-bezier(.2,.7,.2,1); }
+
+  .site a { color:var(--link); }
+  .site :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  .site h1, .site h2, .site h3 { margin:0; line-height:1.1; font-family: var(--fonte-titulo); }
+  .site img { display:block; max-width:100%; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:52px; padding:0 24px; border-radius:var(--raio-pilula); border:0; background:var(--accent); color:var(--on-accent) !important; font:inherit; font-weight:700; text-decoration:none; cursor:pointer; transition: background var(--dur-curta), transform var(--dur-curta) var(--curva); }
+  .btn:hover { background:var(--accent-hover); }
+  .btn:active { transform: scale(.98); }
+  .btn svg { width:20px; height:20px; flex:none; }
+  .btn-claro { background:#fff; color:var(--text) !important; }
+  .btn-claro:hover { background:var(--soft); }
+  .envoltorio { max-width: 1152px; margin: 0 auto; padding-inline: 20px; }
+  .kicker { font-size:14px; font-weight:600; letter-spacing:.02em; margin:0 0 var(--esp-3); }
+  .foto-fundo { background: var(--soft); overflow:hidden; }
+  .foto-fundo img { width:100%; height:100%; object-fit:cover; }
+
+  /* ---------- Movimento (só CSS; tudo some com prefers-reduced-motion) ---------- */
+  @keyframes assentar { from { transform: scale(1.08); } to { transform: scale(1); } }
+  @keyframes subir { from { transform: translateY(16px); } to { transform: none; } }
+  @keyframes revelar { from { opacity:.001; transform: translateY(24px); } to { opacity:1; transform:none; } }
+  .anima .heroi-foto img { animation: assentar var(--dur-longa) var(--curva) both; }
+  .anima .heroi-texto > * { animation: subir var(--dur-media) var(--curva) both; }
+  .anima .heroi-texto > :nth-child(2) { animation-delay: 60ms; }
+  .anima .heroi-texto > :nth-child(3) { animation-delay: 120ms; }
+  .anima .heroi-texto > :nth-child(4) { animation-delay: 180ms; }
+  @supports (animation-timeline: view()) {
+    .anima .revela { animation: revelar linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+  }
+  .card-foto img { transition: transform 600ms var(--curva); }
+  .card:hover .card-foto img { transform: scale(1.04); }
+  .reduzido *, .reduzido *::before, .reduzido *::after { animation: none !important; transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { .site *, .site *::before, .site *::after { animation: none !important; transition: none !important; } }
+  ::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
+
+  /* ---------- Rodapé comum ---------- */
+  .rodape { background:var(--dark); color:var(--on-dark); padding:var(--esp-6) 0 var(--esp-7); font-size:14px; }
+  .rodape a { color:var(--accent-on-dark); }
+  .rodape p { margin:0 0 var(--esp-2); }
+  .velocidade { display:inline-block; border:1px solid rgb(255 255 255 / 20%); border-radius:var(--raio-pilula); padding:6px 14px; margin-bottom:var(--esp-4); font-size:14px; }
+  .velocidade b { white-space:nowrap; color:var(--accent-on-dark); font-variant-numeric: tabular-nums; }
+  .velocidade i { display:inline-block; margin-right:8px; vertical-align:middle; width:8px; height:8px; border-radius:50%; background:var(--accent-on-dark); }
+
+  /* ================= Maria Sousa ================= */
+  .m-topo { position:absolute; inset:0 0 auto; z-index:3; display:flex; justify-content:space-between; align-items:center; padding:16px 20px; color:#fff; }
+  .m-topo b { font-family:var(--fonte-titulo); font-size:20px; font-weight:600; }
+  .m-topo a { color:#fff; font-weight:600; min-height:44px; display:inline-flex; align-items:center; }
+  .m-heroi { position:relative; min-height: 640px; display:flex; align-items:flex-end; color:#fff; isolation:isolate; }
+  .m-heroi .heroi-foto { position:absolute; inset:0; z-index:-2; }
+  .m-heroi .heroi-foto img { object-position: 40% 60%; }
+  .m-heroi::before { content:""; position:absolute; inset:0; z-index:-1;
+    background: linear-gradient(to bottom, rgb(var(--veu) / 40%) 0%, rgb(var(--veu) / 15%) 14%, rgb(var(--veu) / 70%) 30%, rgb(var(--veu) / 80%) 100%); }
+  .m-heroi .heroi-texto { padding: 0 20px 96px; max-width: 720px; }
+  .m-heroi h1 { font-size: var(--texto-display); font-weight:600; letter-spacing:-.01em; margin-bottom: var(--esp-4); text-wrap: balance; }
+  .m-heroi p.pitch { font-size:18px; margin:0 0 var(--esp-5); max-width: 46ch; }
+  .m-heroi .kicker { color:#fff; opacity:.92; }
+  .credito-foto { position:absolute; right:12px; top:68px; font-size:12px; color:#fff; background:rgb(0 0 0 / 60%); border-radius:4px; padding:2px 8px; }
+  .q-heroi .credito-foto { top:8px; }
+  .m-cartao { position:relative; z-index:2; margin: -64px 16px 0; background:var(--surface); border-radius:var(--raio-l); box-shadow: var(--sombra-2); padding: var(--esp-5); display:grid; grid-template-columns: 88px 1fr; gap: var(--esp-4); align-items:center; }
+  .m-cartao img { width:88px; height:88px; border-radius:50%; object-fit:cover; background:var(--soft); }
+  .m-cartao h2 { font-size:22px; }
+  .m-cartao .creci { color:var(--muted); font-size:14px; margin:2px 0 0; }
+  .m-numeros { grid-column: 1 / -1; display:grid; gap: var(--esp-2); margin:0; padding: var(--esp-4) 0 0; border-top:1px solid var(--line); list-style:none; }
+  .m-numeros li { display:flex; align-items:baseline; gap: var(--esp-3); color:var(--muted); line-height:1.3; }
+  .m-numeros b { flex:none; min-width: 5em; white-space:nowrap; font-family:var(--fonte-titulo); font-size:20px; color:var(--text); font-weight:600; }
+  .m-secao { padding: var(--esp-7) 0; }
+  .m-secao h2 { font-size: var(--texto-h2); font-weight:600; margin-bottom: var(--esp-2); }
+  .m-secao .sub { color:var(--muted); margin:0 0 var(--esp-5); max-width: 60ch; }
+  .m-grade { display:grid; gap: var(--esp-5); }
+  .card { display:block; text-decoration:none; color:inherit !important; background:var(--surface); border-radius:var(--raio-m); overflow:hidden; box-shadow: var(--sombra-1); }
+  .card-foto { position:relative; aspect-ratio: 4/3; }
+  .card-foto .bairro { position:absolute; left:12px; bottom:12px; background:rgb(255 255 255 / 94%); color:var(--text); font-size:13px; font-weight:600; border-radius:var(--raio-pilula); padding:4px 10px; }
+  .card-corpo { padding: var(--esp-4) var(--esp-4) var(--esp-5); }
+  .card-preco { font-size: var(--texto-preco); font-weight:700; letter-spacing:-.01em; margin:0; font-variant-numeric: tabular-nums; }
+  .card-titulo { font-weight:600; margin: 2px 0 6px; }
+  .card-meta { color:var(--muted); font-size:14px; margin:0; }
+  .card-acao { display:inline-flex; align-items:center; gap:6px; margin-top: var(--esp-3); color:var(--link); font-weight:700; font-size:15px; }
+  .m-passos { list-style:none; margin:0; padding:0; display:grid; gap: var(--esp-5); counter-reset: passo; }
+  .m-passos li { display:grid; grid-template-columns: 56px 1fr; gap: var(--esp-4); }
+  .m-passos li::before { counter-increment: passo; content: counter(passo); font-family: var(--fonte-titulo); font-size: 44px; line-height:1; color: var(--accent); font-weight:600; }
+  .m-passos h3 { font-family: var(--fonte-texto); font-size:18px; margin-bottom:4px; }
+  .m-passos p { margin:0; color:var(--muted); }
+  .m-depo { background: var(--soft); border-radius: var(--raio-l); padding: var(--esp-6) var(--esp-5); margin: var(--esp-6) 0 0; }
+  .m-depo blockquote { margin:0; font-family: var(--fonte-titulo); font-size: 22px; line-height:1.35; }
+  .m-depo figcaption { margin-top: var(--esp-3); color:var(--muted); font-size:14px; }
+  .m-faixa-final { background: var(--accent); color: var(--on-accent); border-radius: var(--raio-l); padding: var(--esp-6) var(--esp-5); display:grid; gap: var(--esp-4); }
+  .m-faixa-final h2 { font-size: var(--texto-h2); color:#fff; }
+  .m-faixa-final p { margin:0; }
+
+  @container (min-width: 900px) {
+    .m-topo { padding: 24px 48px; }
+    .m-heroi { min-height: 760px; }
+    .m-heroi .heroi-texto { padding: 0 48px 120px; }
+    .m-heroi::before { background: linear-gradient(to right, rgb(var(--veu) / 82%) 0%, rgb(var(--veu) / 72%) 40%, rgb(var(--veu) / 0%) 72%), linear-gradient(to bottom, rgb(var(--veu) / 35%), transparent 20%); }
+    .m-cartao { position:absolute; right:48px; bottom:-56px; margin:0; width: 420px; }
+    .m-abertura { position:relative; }
+    .m-depois-heroi { padding-top: 120px; }
+    .envoltorio { padding-inline: 48px; max-width: 1344px; }
+    .m-secao { padding-block: var(--esp-8); }
+    .m-grade { grid-template-columns: repeat(3, 1fr); }
+    .m-grade .card:first-child { grid-column: span 2; grid-row: span 2; }
+    .m-grade .card:first-child { display:flex; flex-direction:column; }
+    .m-grade .card:first-child .card-foto { aspect-ratio: auto; flex: 1; min-height: 420px; }
+    .m-grade .card:first-child .card-preco { font-size: 32px; }
+    .m-dois { display:grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items:start; }
+    .m-depo { margin:0; }
+    .m-faixa-final { grid-template-columns: 1fr auto; align-items:center; padding: var(--esp-7); }
+  }
+
+  /* ================= Muiraquitã Imóveis ================= */
+  .q-topo { position:sticky; top:0; z-index:5; background:rgb(247 248 247 / 92%); backdrop-filter: blur(8px); border-bottom:1px solid var(--line); }
+  .q-topo .envoltorio { display:flex; justify-content:space-between; align-items:center; min-height:60px; }
+  .q-marca { font-weight:800; font-size:20px; letter-spacing:-.01em; color:var(--text) !important; text-decoration:none; }
+  .q-marca small { font-weight:400; color:var(--muted); font-size:15px; margin-left:2px; }
+  .q-topo a.contato { font-weight:600; min-height:44px; display:inline-flex; align-items:center; }
+  .q-heroi { position:relative; color:#fff; isolation:isolate; padding: var(--esp-7) 0 112px; }
+  .q-heroi .heroi-foto { position:absolute; inset:0; z-index:-2; }
+  .q-heroi .heroi-foto img { object-position: 50% 45%; }
+  .q-heroi::before { content:""; position:absolute; inset:0; z-index:-1; background: linear-gradient(to bottom, rgb(var(--veu) / 72%), rgb(var(--veu) / 58%) 60%, rgb(var(--veu) / 72%)); }
+  .q-heroi h1 { font-size: clamp(2rem, 1.3rem + 3.2cqi, 3.5rem); font-weight:800; letter-spacing:-.02em; text-wrap: balance; max-width: 18ch; margin-bottom: var(--esp-3); }
+  .q-heroi p { margin:0; font-size:17px; max-width: 48ch; }
+  .q-sinais { display:flex; flex-wrap:wrap; gap: 6px 16px; list-style:none; padding:0; margin: var(--esp-4) 0 0; font-size:14px; }
+  .q-sinais li::before { content:"✓ "; color: var(--accent-on-dark); font-weight:700; }
+  .q-filtro { position:relative; z-index:2; margin-top: -80px; background:var(--surface); border-radius:var(--raio-l); box-shadow: var(--sombra-2); padding: var(--esp-4); display:grid; gap: var(--esp-3); }
+  .q-seg { display:grid; grid-template-columns: repeat(3,1fr); background:var(--soft); border-radius:var(--raio-m); padding:4px; }
+  .q-seg button { min-height:44px; border:0; background:transparent; border-radius:12px; font:inherit; font-weight:600; color:var(--muted); cursor:pointer; }
+  .q-seg button[aria-pressed=true] { background:#fff; color:var(--text); box-shadow: var(--sombra-1); }
+  .q-selects { display:grid; grid-template-columns: 1fr 1fr; gap: var(--esp-3); }
+  .q-selects label { font-size:13px; font-weight:600; display:grid; gap:4px; }
+  .q-selects select { min-height:48px; font:inherit; border:1px solid #8C9A96; border-radius:var(--raio-s); padding:0 10px; background:#fff; }
+  .q-contagem { display:flex; justify-content:space-between; align-items:baseline; margin: var(--esp-5) 0 var(--esp-4); }
+  .q-contagem b { font-size:18px; }
+  .q-contagem span { color:var(--muted); font-size:14px; }
+  .q-grade { display:grid; gap: var(--esp-4); padding-bottom: var(--esp-7); }
+  .q-grade .card-foto { aspect-ratio: 16/10; }
+  .q-grade .finalidade { position:absolute; left:12px; top:12px; background:var(--accent); color:#fff; font-size:12px; font-weight:700; border-radius:var(--raio-pilula); padding:3px 10px; }
+  .q-contato { background: var(--soft); padding: var(--esp-7) 0; }
+  .q-contato h2 { font-size: var(--texto-h2); font-weight:800; letter-spacing:-.01em; margin-bottom: var(--esp-2); }
+  .q-contato p { margin: 0 0 var(--esp-5); max-width: 52ch; }
+
+  /* Detalhe do imóvel (aberto com view transition) */
+  .q-detalhe { display:none; }
+  .site.mostra-detalhe .q-lista { display:none; }
+  .site.mostra-detalhe .q-detalhe { display:block; }
+  .q-galeria { position:relative; aspect-ratio: 4/3; }
+  .q-voltar { position:absolute; left:12px; top:12px; width:48px; height:48px; border-radius:50%; border:0; background:#fff; font-size:22px; cursor:pointer; box-shadow: var(--sombra-1); }
+  .q-contador { position:absolute; right:12px; bottom:12px; background:rgb(16 32 28 / 80%); color:#fff; font-size:13px; font-weight:600; border-radius:var(--raio-pilula); padding:4px 10px; }
+  .q-ficha { padding: var(--esp-5) 20px var(--esp-7); }
+  .q-ficha h1 { font-size: 28px; font-weight:800; letter-spacing:-.01em; margin: var(--esp-2) 0; }
+  .q-ficha .preco { font-size: 32px; font-weight:800; margin: var(--esp-3) 0 0; }
+
+  @container (min-width: 900px) {
+    .q-heroi { padding: 96px 0 160px; }
+    .q-filtro { grid-template-columns: 1.2fr 2fr auto; align-items:end; padding: var(--esp-5); }
+    .q-filtro .btn { min-height:48px; }
+    .q-grade { grid-template-columns: repeat(3, 1fr); gap: var(--esp-5); }
+    .q-contato .envoltorio { display:grid; grid-template-columns: 1fr auto; align-items:center; }
+    .q-contato p { margin-bottom:0; }
+    .q-detalhe-grade { display:grid; grid-template-columns: 1.4fr 1fr; gap: 48px; max-width: 1344px; margin: 0 auto; padding: var(--esp-5) 48px; }
+    .q-galeria { border-radius: var(--raio-l); overflow:hidden; }
+  }
+</style>
+</head>
+<body>
+<main class="doc">
+  <h1>Protótipo de impacto: Página do Corretor e Vitrine de Imóveis</h1>
+  <p class="lead">Revisão de design de 2027-01-02 para causar mais impacto em quem recebe o link da demo (o corretor ou a imobiliária de Santarém). Paletas, fontes e tom de voz da ADR 0007 ficam como estão. Marcas, pessoas e imóveis são fictícios; as fotos são de banco com licença livre, com crédito no fim desta página.</p>
+  <p class="note"><b>Status:</b> aguardando a aprovação do Pablo. Nada foi implementado nos sites. As paisagens vêm do Wikimedia Commons pela internet; as fotos dos imóveis e o retrato vêm das pastas dos sites, por caminho relativo. As fontes caem na alternativa do sistema (Georgia / system-ui) se Fraunces, Source Sans 3 e Figtree não estiverem instaladas.</p>
+
+  <h2>1. Diagnóstico</h2>
+  <h3>O que já funciona (manter)</h3>
+  <ul>
+    <li>Lighthouse do celular em 100 nas quatro categorias nas três páginas medidas, com LCP de 1,4 a 1,5 s e 150 a 300 KB por página. Há folga para gastar em imagem.</li>
+    <li>Contraste medido, alvos de 44 px, botão do WhatsApp à vista no topo da Página e fixo embaixo na ficha do imóvel.</li>
+    <li>Ficha do imóvel clara: preço grande, IPTU junto, contador "1 / 3" na galeria e botão de voltar sobre a foto.</li>
+    <li>Texto próximo e local ("Você me conta o que precisa e eu mostro só o que faz sentido").</li>
+  </ul>
+  <h3>O que impede o "uau"</h3>
+  <table class="t">
+    <tr><th></th><th>Achado (onde)</th><th>Heurística / 5 segundos</th><th>O que o lead sente</th><th>Correção proposta</th></tr>
+    <tr><td>🔴</td><td>As fotos não são de Santarém, e se repetem: 11 fotos para 28 imóveis na Vitrine (<code>predio-verde</code> aparece 4 vezes); o primeiro card é uma mansão de estilo europeu e o mq-001 parece um resort.</td><td>#2 Correspondência com o mundo real</td><td>"Isso é template." Quem vende imóvel em Santarém reconhece na hora que não são casas da cidade.</td><td>Uma foto de fachada diferente por imóvel, escolhida com cara do Norte (casa térrea com varanda, muro e quintal arborizado; prédio baixo). Paisagem real de Santarém no topo.</td></tr>
+    <tr><td>🔴</td><td>Nos 5 primeiros segundos nada diz "Santarém" visualmente. A Página abre com retrato redondo e texto sobre creme; no computador, o topo ocupa um terço da tela e o resto é vazio.</td><td>Teste dos 5 segundos</td><td>Bonito e limpo, mas igual a qualquer página de link. Não dá vontade de mostrar para ninguém.</td><td>Topo com foto grande da orla ao pôr do sol, título maior e o cartão da corretora sobre a foto.</td></tr>
+    <tr><td>🔴</td><td>A Vitrine abre num formulário: o título, três botões e dois selects ocupam a primeira tela antes da primeira foto.</td><td>#8 Estética e minimalismo</td><td>Parece um sistema, não uma imobiliária com marca.</td><td>Faixa curta com foto de Alter do Chão, título, contagem e sinais de confiança; o filtro fica num cartão sobre a foto (sempre à vista).</td></tr>
+    <tr><td>🟡</td><td>Enquanto a foto carrega, o card é uma caixa branca vazia (o fundo da moldura é transparente). Nos prints de 375 e 1440 px, a primeira fileira aparece assim.</td><td>#1 Status do sistema visível</td><td>No 4G de Santarém, parece quebrado por meio segundo.</td><td>Fundo <code>--soft</code> na moldura de toda foto (custo zero).</td></tr>
+    <tr><td>🟡</td><td>Poucos sinais de confiança: só o CRECI. Nenhum número, nenhum passo a passo do atendimento, nenhum depoimento, nenhuma data de atualização na Vitrine.</td><td>#6 Reconhecer em vez de lembrar; confiança</td><td>"Será que essa pessoa é séria?" O lead não enxerga onde colocaria os dados dele.</td><td>Números no cartão, "Como eu trabalho" em 3 passos, espaço de depoimento, "atualizado em" vindo dos dados.</td></tr>
+    <tr><td>🟡</td><td>Hierarquia tímida no computador: título de 44 px na Página e de 32 px na Vitrine, numa tela de 1440 px; cards todos do mesmo tamanho.</td><td>#8 Estética e minimalismo</td><td>Nada chama o olho; tudo tem o mesmo peso.</td><td>Escala de título fluida (40 a 72 px), preço maior e o primeiro destaque em tamanho duplo no computador.</td></tr>
+    <tr><td>🔵</td><td>A frase "Toque num imóvel para falar comigo sobre ele no WhatsApp" explica o card, sinal de que ele não se explica sozinho.</td><td>#6 Reconhecer em vez de lembrar</td><td>Pequena dúvida antes de tocar.</td><td>Ação escrita no próprio card ("Conversar sobre este imóvel →") e a frase sai.</td></tr>
+  </table>
+  <p>O argumento de venda, a velocidade, hoje é invisível: o lead precisa acreditar na palavra do Pablo. Proposta: mostrar no rodapé quanto a página levou para carregar no celular dele.</p>
+
+  <h2>2. Direção recomendada: "Santarém em primeiro plano"</h2>
+  <p>Mesmas paletas e fontes. Muda a primeira impressão: foto grande e local, título com escala de cartaz, sinais de confiança no topo e movimento curto, só em CSS. Cada site mantém a sensação aprovada: a Página continua "próxima e pessoal" (foto cheia e o retrato no cartão); a Vitrine continua "portal enxuto" (faixa de foto curta, filtro logo em cima, cards compactos).</p>
+  <ol>
+    <li><b>Fotos grandes e tipografia forte:</b> topo com paisagem de Santarém e véu na cor escura da marca; título de 40 px no celular e até 72 px no computador; o preço sobe para 22 a 26 px; o primeiro destaque da Página tem tamanho duplo no computador.</li>
+    <li><b>Movimento leve:</b> a foto do topo "assenta" (escala de 1,08 para 1 em 1,2 s), o texto sobe 16 px, os cards aparecem ao rolar (animação ligada à rolagem, sem JavaScript), a foto do card cresce um pouco no hover e a passagem da lista para a ficha do imóvel usa a transição de página nativa. Tudo desliga com <code>prefers-reduced-motion</code>.</li>
+    <li><b>Por que não mais movimento:</b> quem causa o impacto são a foto e o título; efeito a mais deixa a página com cara de template, pesa em celular simples, atrasa o LCP quando esconde conteúdo acima da dobra e incomoda quem é sensível a movimento. O limite é um efeito por momento (entrada do topo, cards ao rolar, passagem para a ficha), todos curtos e sem repetir.</li>
+    <li><b>Identidade local:</b> orla de Santarém ao pôr do sol (Página) e Alter do Chão visto do alto (Vitrine), ambas com licença livre e crédito na própria foto; fachadas com cara do Norte nos imóveis.</li>
+    <li><b>Sinais de confiança:</b> cartão da corretora com CRECI e três números; "Como eu trabalho" em 3 passos; depoimento com o rótulo "exemplo"; na Vitrine, contagem, "atualizado em" e "Resposta pelo WhatsApp"; no rodapé, o tempo de carregamento medido no aparelho.</li>
+  </ol>
+
+  <div class="controls">
+    <fieldset>
+      <legend>Movimento</legend>
+      <label><input type="radio" name="mov" value="normal" checked> Normal</label>
+      <label><input type="radio" name="mov" value="reduzido"> Reduzido (simula <code>prefers-reduced-motion</code>)</label>
+    </fieldset>
+    <fieldset>
+      <legend>Reproduzir</legend>
+      <button type="button" id="replay">Carregar de novo as molduras</button>
+    </fieldset>
+  </div>
+
+  <h3>Página do Corretor (Maria Sousa)</h3>
+  <div class="frames">
+    <div class="frame-wrap"><p>Celular, 375 px</p><div class="frame" data-tpl="tpl-maria"></div></div>
+    <div class="frame-wrap desk-wrap"><p>Computador, 1440 px (em escala)</p><div class="desk"><div class="desk-inner" data-tpl="tpl-maria"></div></div></div>
+  </div>
+
+  <h3>Vitrine de Imóveis (Muiraquitã) — toque no primeiro card para ver a transição até a ficha</h3>
+  <div class="frames">
+    <div class="frame-wrap"><p>Celular, 375 px</p><div class="frame" data-tpl="tpl-muira"></div></div>
+    <div class="frame-wrap desk-wrap"><p>Computador, 1440 px (em escala)</p><div class="desk"><div class="desk-inner" data-tpl="tpl-muira"></div></div></div>
+  </div>
+
+  <h2>3. Custo de cada efeito (peso e JavaScript)</h2>
+  <p>Linha de base: Lighthouse do celular 100/100/100/100, LCP 1,43 s (Página) e 1,52 s (Vitrine), 285 e 297 KB. O piso é 95, que no celular pede LCP abaixo de ~2,5 s.</p>
+  <table class="t">
+    <tr><th>Efeito</th><th>Peso</th><th>JavaScript</th><th>Risco no Lighthouse e cuidado</th></tr>
+    <tr><td>Foto grande no topo (AVIF, <code>srcset</code> de 640 a 1920 px)</td><td>+50 a 80 KB no celular; +150 a 200 KB no computador</td><td>0</td><td>Vira o LCP. Carregar com <code>loading="eager"</code>, <code>fetchpriority="high"</code> e pré-carga; medir que o LCP fica abaixo de 2,0 s. A foto do retrato passa para 88 px (economiza ~20 KB).</td></tr>
+    <tr><td>Título maior (escala fluida com <code>clamp</code>)</td><td>0 (mesmos arquivos de fonte)</td><td>0</td><td>Nenhum. Reservar a altura do topo para não ter CLS.</td></tr>
+    <tr><td>Fundo <code>--soft</code> nas molduras de foto</td><td>0</td><td>0</td><td>Nenhum.</td></tr>
+    <tr><td>Entrada do topo (foto assenta, texto sobe)</td><td>~0,3 KB de CSS</td><td>0</td><td>Anima só <code>transform</code>, nunca <code>opacity</code> no que está acima da dobra: elemento transparente não conta para o LCP e atrasaria a métrica.</td></tr>
+    <tr><td>Cards aparecem ao rolar (<code>animation-timeline: view()</code>)</td><td>~0,2 KB de CSS</td><td>0</td><td>Dentro de <code>@supports</code>: onde não há suporte, o card já aparece pronto. Só abaixo da dobra.</td></tr>
+    <tr><td>Transição lista → ficha (<code>@view-transition { navigation: auto }</code>)</td><td>~0,3 KB de CSS</td><td>0</td><td>Nativa do navegador (Baseline 2026, MDN). Não usar o <code>&lt;ClientRouter /&gt;</code> do Astro, que adiciona JavaScript e transforma o site em SPA. Firefox antigo só navega sem animação.</td></tr>
+    <tr><td>"Esta página carregou em X s" no rodapé</td><td>~0,4 KB</td><td>~0,4 KB inline, depois do <code>load</code></td><td>Lê o <code>PerformanceNavigationTiming</code> do próprio aparelho; sem rede e sem terceiros. Sem suporte, o selo não aparece.</td></tr>
+    <tr><td>Fotos únicas por imóvel</td><td>+4 a 6 MB no repositório (dist); a página não muda, porque cada card já baixa uma foto</td><td>0</td><td>Nenhum.</td></tr>
+  </table>
+  <p><b>Total por página:</b> +0 a 1 KB de JavaScript e +50 a 80 KB de imagem no celular. A estimativa é manter 95 ou mais com folga; a issue de implementação exige o Lighthouse CI verde nas três páginas, como hoje.</p>
+
+  <h2>4. Demo personalizada (o nome e as cores do prospect)</h2>
+  <p>Ideia avaliada: um link como <code>…/?para=Imobiliária+X&amp;cor=…</code> que mostra o site com o nome e as cores do prospect.</p>
+  <table class="t">
+    <tr><th>Opção</th><th>Prós</th><th>Contras</th></tr>
+    <tr><td><b>A. Nome e cor no link</b> (JavaScript lê a URL)</td><td>O maior "uau": o lead abre e vê a própria marca. Cabe num site estático (~1,5 KB de JS).</td><td>O nome real do prospect fica no link, no histórico e no Web Analytics (a regra é nunca usar dados de leads reais). Qualquer pessoa pode montar um link com o nome de uma imobiliária real e um texto qualquer, ou seja, uma página que se passa por ela. O nome trocado depois do carregamento pisca na tela (CLS). Cada variação precisa de <code>noindex</code>.</td></tr>
+    <tr><td><b>B. Páginas geradas no build para cada prospect</b></td><td>Sem piscar e sem JS.</td><td>Põe o nome do lead no repositório público e no ar. Fere a regra de dados fictícios. Descartada.</td></tr>
+    <tr><td><b>C. "Ver com a minha marca" na própria demo</b> (recomendada) <span class="tag-novo">novo escopo</span></td><td>Quem digita o nome é o próprio lead, no aparelho dele; nada vai para o link, para o servidor nem para o Analytics, e nada fica salvo. Ele escolhe entre 4 paletas prontas, todas com contraste medido, o que mostra que "trocar de marca é trocar o arquivo de tokens" (ADR 0007). Cabe num site estático.</td><td>Precisa de um toque do lead (menos mágico que a opção A). ~2 KB de JS, carregado só quando ele toca no botão. O campo é um formulário: precisa de rótulo, limite de 40 caracteres e texto inserido como texto, nunca como HTML.</td></tr>
+  </table>
+  <p>Recomendação: <b>C</b>, como issue separada, com um botão discreto "Ver com a minha marca" ao lado do aviso de demonstração. Para a abordagem comercial do Pablo, a opção A pode ser trocada por um print ou vídeo curto feito no próprio computador dele com a opção C, enviado junto do link; nada público leva o nome do prospect. Teste na moldura abaixo:</p>
+  <div class="controls">
+    <fieldset>
+      <legend>Ver com a minha marca (simulação na Vitrine acima)</legend>
+      <label for="nome-marca">Nome da sua imobiliária</label>
+      <input type="text" id="nome-marca" maxlength="40" placeholder="Ex.: Imobiliária Boto Rosa" autocomplete="off">
+      <div role="radiogroup" aria-label="Paleta">
+        <label><input type="radio" name="pal" value="jade" checked> Jade (atual) #0F6B5C · branco 6,4:1, fundo 6,0:1</label>
+        <label><input type="radio" name="pal" value="rio"> Rio #1D5C8C · branco 7,1:1, fundo 6,7:1</label>
+        <label><input type="radio" name="pal" value="acai"> Açaí #6A2C5B · branco 9,9:1, fundo 9,3:1</label>
+        <label><input type="radio" name="pal" value="terra"> Terra #8A4B16 · branco 6,8:1, fundo 6,4:1</label>
+      </div>
+    </fieldset>
+  </div>
+
+  <h2>5. Revisão de usabilidade do fluxo principal (no protótipo)</h2>
+  <table class="t">
+    <tr><th>Passo</th><th>Heurística</th><th>Como o protótipo resolve / o que falta</th></tr>
+    <tr><td>Abrir a Página</td><td>#1 Status · 5 s</td><td>Em 1 s: paisagem local, quem é, CRECI e o botão. Moldura de foto com cor enquanto carrega.</td></tr>
+    <tr><td>Escolher um imóvel</td><td>#6 Reconhecer</td><td>A ação está escrita no card; o bairro fica sobre a foto.</td></tr>
+    <tr><td>Chamar no WhatsApp</td><td>#3 Controle e saída</td><td>Continua dizendo "(abre o WhatsApp em nova aba)" para leitor de tela; o botão repete no fim da página.</td></tr>
+    <tr><td>Filtrar na Vitrine</td><td>#1 Status · #8 Minimalismo</td><td>Filtro sobre a foto, contagem logo abaixo. O contador de filtros ativos (Loft) continua.</td></tr>
+    <tr><td>Abrir a ficha</td><td>#4 Consistência</td><td>A foto do card vira a foto da galeria (a mesma imagem "viaja"), então o usuário sabe onde está. O voltar fica no mesmo lugar.</td></tr>
+    <tr><td>Texto sobre foto</td><td>Acessibilidade (WCAG 1.4.3)</td><td>Véu de no mínimo 70% da cor escura da marca sob o texto: branco a 5,8:1 (Terracota) e 6,2:1 (Jade) mesmo sobre um pixel branco da foto, o pior caso.</td></tr>
+    <tr><td>Movimento</td><td>WCAG 2.3.3</td><td>Nada pisca nem se move sozinho depois de 1,2 s; com movimento reduzido, tudo fica parado.</td></tr>
+  </table>
+
+  <h2>6. O que muda em relação ao que existe</h2>
+  <ul>
+    <li><b>Página:</b> topo com foto cheia e véu; o retrato sai do topo e vai para o cartão que sobrepõe a foto, com 3 números; destaque duplo no computador; "Como eu trabalho" em 3 passos; depoimento de exemplo; faixa final com o botão; selo de velocidade no rodapé.</li>
+    <li><b>Vitrine:</b> faixa curta com foto, título, contagem e sinais; filtro num cartão sobre a foto; finalidade como selo sobre a foto; seção de contato com fundo suave; transição nativa até a ficha; selo de velocidade.</li>
+    <li><b>Dados:</b> uma foto única por imóvel, com cara do Norte, nas duas marcas.</li>
+    <li><b>CSS de base (vai para a #10):</b> tokens de raio (8/16/24/pílula), espaço (escala de 4 a 72 px), sombra (2 níveis), tipografia (display, h2 e preço com <code>clamp</code>) e movimento (3 durações e 1 curva), já usados neste protótipo.</li>
+    <li><span class="tag-novo">novo escopo</span> "Ver com a minha marca" (opção C) e o selo de velocidade viram issues próprias.</li>
+  </ul>
+
+  <h2>7. Referências (verificadas em 2027-01-02, navegador interno, sem conta)</h2>
+  <ul>
+    <li><b>Compass</b> (compass.com, início): foto cheia com a busca sobreposta e um número concreto como argumento ("86.434 casas antes de outros sites"). Pegar: busca sobre a foto e número concreto. Evitar: o carrossel horizontal de cards.</li>
+    <li><b>Lopes</b> (lopes.com.br, início): a área do topo ficou em branco enquanto carregava e um aviso de cookies cobre o rodapé. Evitar as duas coisas; é o contraexemplo da velocidade.</li>
+    <li><b>MDN, <code>@view-transition</code>:</b> transição entre documentos só com CSS, "Baseline 2026, newly available", mesma origem.</li>
+    <li><b>Astro, View transitions:</b> a transição nativa "não adiciona JavaScript"; o <code>&lt;ClientRouter /&gt;</code> é opcional e transforma o site em SPA.</li>
+    <li><b>Wikimedia Commons:</b> licença e autor conferidos na página de cada foto (créditos abaixo).</li>
+    <li><b>Sotheby's International Realty:</b> não verificado (a página abriu em branco).</li>
+    <li>Continuam valendo as referências de 2026-12-31 do <code>docs/marca.md</code> (QuintoAndar, ZAP, Loft, Airbnb, Zillow, Linktree).</li>
+  </ul>
+
+  <h2>Créditos das fotos</h2>
+  <ul>
+    <li>Orla de Santarém ao pôr do sol: "Crepúsculo", de Wellington-stm, <a href="https://commons.wikimedia.org/wiki/File:Crep%C3%BAsculo_(46175287784).jpg">Wikimedia Commons</a>, CC BY 2.0.</li>
+    <li>Alter do Chão visto do alto: Tiago Silveira / MTur, <a href="https://commons.wikimedia.org/wiki/File:TiagoSilveira_AlterDoChao_Santarem_Para_(27087443968).jpg">Wikimedia Commons</a>, domínio público (crédito pedido pelo autor).</li>
+    <li>Retrato e imóveis: os mesmos dos sites, do Unsplash (Unsplash License), com o crédito no <code>index.md</code> de cada imóvel.</li>
+  </ul>
+</main>
+
+<!-- ================= Modelo: Maria Sousa ================= -->
+<template id="tpl-maria">
+  <div class="site maria anima">
+    <div class="m-abertura">
+      <header class="m-topo"><b>Maria Sousa</b><a href="#contato">Contato</a></header>
+      <section class="m-heroi">
+        <div class="heroi-foto foto-fundo"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Crep%C3%BAsculo_%2846175287784%29.jpg/1920px-Crep%C3%BAsculo_%2846175287784%29.jpg" alt="" fetchpriority="high"></div>
+        <div class="heroi-texto">
+          <p class="kicker">Corretora de imóveis em Santarém-PA</p>
+          <h1>Encontro a casa certa para você em Santarém.</h1>
+          <p class="pitch">Compra e aluguel na Aldeia, Santa Clara e Jardim Santarém. Você me conta o que precisa e eu mostro só o que faz sentido.</p>
+          <p><a class="btn" href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg>Chamar no WhatsApp</a></p>
+        </div>
+        <span class="credito-foto">Orla de Santarém · foto: Wellington-stm (CC BY 2.0)</span>
+      </section>
+      <aside class="m-cartao" aria-label="Sobre a corretora">
+        <img src="../../sites/corretor/src/assets/maria-sousa.jpg" alt="Retrato de Maria Sousa" width="88" height="88">
+        <div><h2>Maria Sousa</h2><p class="creci">CRECI-PA 00000-F (fictício)</p></div>
+        <ul class="m-numeros">
+          <li><b>12 anos</b><span>atendendo em Santarém</span></li>
+          <li><b>6 bairros</b><span>que conheço de perto</span></li>
+          <li><b>8h às 18h</b><span>de segunda a sábado</span></li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="m-depois-heroi">
+      <section class="m-secao envoltorio">
+        <h2>Imóveis em destaque</h2>
+        <p class="sub">Escolha um e me chame: eu envio mais fotos e marco a visita.</p>
+        <div class="m-grade">
+          <a class="card revela" href="#"><div class="card-foto foto-fundo"><img src="../../sites/corretor/src/imoveis/ms-001/casa-sobrado.jpg" alt="Sobrado com varanda e jardim na frente" loading="lazy"><span class="bairro">Aldeia</span></div>
+            <div class="card-corpo"><p class="card-preco">R$ 480.000</p><p class="card-titulo">Sobrado com quintal e varanda na Aldeia</p><p class="card-meta">3 quartos · 2 banheiros · 140 m² · Venda</p><span class="card-acao">Conversar sobre este imóvel →</span></div></a>
+          <a class="card revela" href="#"><div class="card-foto foto-fundo"><img src="../../sites/corretor/src/imoveis/ms-002/predio-varandas.jpg" alt="Prédio com varandas" loading="lazy"><span class="bairro">Centro</span></div>
+            <div class="card-corpo"><p class="card-preco">R$ 360.000</p><p class="card-titulo">Apartamento de 2 quartos com varanda no Centro</p><p class="card-meta">2 quartos · 2 banheiros · 72 m² · Venda</p><span class="card-acao">Conversar sobre este imóvel →</span></div></a>
+          <a class="card revela" href="#"><div class="card-foto foto-fundo"><img src="../../sites/corretor/src/imoveis/ms-005/casa-moderna.jpg" alt="Casa moderna com piscina" loading="lazy"><span class="bairro">Jardim Santarém</span></div>
+            <div class="card-corpo"><p class="card-preco">R$ 620.000</p><p class="card-titulo">Casa com piscina no Jardim Santarém</p><p class="card-meta">3 quartos · 3 banheiros · 160 m² · Venda</p><span class="card-acao">Conversar sobre este imóvel →</span></div></a>
+        </div>
+      </section>
+
+      <section class="m-secao envoltorio m-dois">
+        <div>
+          <h2>Como eu trabalho</h2>
+          <p class="sub">Sem pressa e sem empurrar imóvel.</p>
+          <ol class="m-passos">
+            <li class="revela"><div><h3>Você me conta o que precisa</h3><p>Bairro, orçamento e o que não pode faltar. Respondo no mesmo dia.</p></div></li>
+            <li class="revela"><div><h3>Eu separo e visito com você</h3><p>Mostro só o que combina e acompanho cada visita.</p></div></li>
+            <li class="revela"><div><h3>Cuido da papelada</h3><p>Contrato, certidões e cartório até a entrega da chave.</p></div></li>
+          </ol>
+        </div>
+        <figure class="m-depo revela">
+          <blockquote>"A Maria entendeu o que a gente queria na primeira conversa e achou a casa em duas semanas."</blockquote>
+          <figcaption>Depoimento de exemplo (fictício) · cliente da Aldeia</figcaption>
+        </figure>
+      </section>
+
+      <section class="m-secao envoltorio" id="contato">
+        <div class="m-faixa-final revela">
+          <div><h2>Vamos achar a sua casa?</h2><p>Centro, Santarém-PA · seg. a sáb., das 8h às 18h</p></div>
+          <a class="btn btn-claro" href="#">Chamar no WhatsApp</a>
+        </div>
+      </section>
+    </div>
+
+    <footer class="rodape"><div class="envoltorio">
+      <p class="velocidade"><i></i>Esta página carregou em <b data-tempo>…</b> no seu aparelho</p>
+      <p>Maria Sousa · CRECI-PA 00000-F (fictício)</p>
+      <p>Site de demonstração: nomes, imóveis e CRECI são fictícios. <a href="#">Créditos das fotos</a></p>
+      <p>Site feito pela Tapajó Software</p>
+    </div></footer>
+  </div>
+</template>
+
+<!-- ================= Modelo: Muiraquitã Imóveis ================= -->
+<template id="tpl-muira">
+  <div class="site muira anima">
+    <header class="q-topo"><div class="envoltorio"><a class="q-marca" href="#" data-marca>muiraquitã<small>imóveis</small></a><a class="contato" href="#contato-q">Contato</a></div></header>
+
+    <div class="q-lista">
+      <section class="q-heroi">
+        <div class="heroi-foto foto-fundo"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/TiagoSilveira_AlterDoChao_Santarem_Para_%2827087443968%29.jpg/1920px-TiagoSilveira_AlterDoChao_Santarem_Para_%2827087443968%29.jpg" alt="" fetchpriority="high"></div>
+        <div class="envoltorio heroi-texto">
+          <h1>Imóveis para comprar e alugar em Santarém</h1>
+          <p>Do Centro ao Salé, com fotos, preço e o contato direto pelo WhatsApp.</p>
+          <ul class="q-sinais"><li>28 imóveis</li><li>Atualizado em 12/12/2026</li><li>Resposta pelo WhatsApp</li><li>CRECI-PA 00000-J (fictício)</li></ul>
+        </div>
+        <span class="credito-foto">Alter do Chão · foto: Tiago Silveira/MTur (domínio público)</span>
+      </section>
+
+      <div class="envoltorio">
+        <form class="q-filtro" onsubmit="return false">
+          <div class="q-seg" role="group" aria-label="Finalidade"><button type="button" aria-pressed="true">Todos</button><button type="button" aria-pressed="false">Comprar</button><button type="button" aria-pressed="false">Alugar</button></div>
+          <div class="q-selects">
+            <label>Tipo<select><option>Todos</option><option>Casa</option><option>Apartamento</option></select></label>
+            <label>Bairro<select><option>Todos</option><option>Aldeia</option><option>Centro</option></select></label>
+          </div>
+        </form>
+        <div class="q-contagem"><b>28 imóveis</b><span>mais recentes primeiro</span></div>
+        <div class="q-grade">
+          <a class="card revela" href="#" data-detalhe><div class="card-foto foto-fundo"><img data-vt="foto-mq-001" src="../../sites/imobiliaria/src/imoveis/mq-001/casa-piscina.jpg" alt="Área externa com piscina e coqueiros" loading="lazy"><span class="finalidade">Venda</span><span class="bairro">Aldeia</span></div>
+            <div class="card-corpo"><p class="card-preco">R$ 690.000</p><p class="card-titulo">Casa com piscina e área gourmet na Aldeia</p><p class="card-meta">4 quartos · 3 banheiros · 180 m²</p></div></a>
+          <a class="card revela" href="#"><div class="card-foto foto-fundo"><img src="../../sites/imobiliaria/src/imoveis/mq-002/predio-varandas.jpg" alt="Prédio com varandas" loading="lazy"><span class="finalidade">Venda</span><span class="bairro">Centro</span></div>
+            <div class="card-corpo"><p class="card-preco">R$ 450.000</p><p class="card-titulo">Apartamento de 3 quartos no Centro</p><p class="card-meta">3 quartos · 2 banheiros · 95 m²</p></div></a>
+          <a class="card revela" href="#"><div class="card-foto foto-fundo"><img src="../../sites/imobiliaria/src/imoveis/mq-005/predio-verde.jpg" alt="Prédio residencial com vegetação" loading="lazy"><span class="finalidade">Aluguel</span><span class="bairro">Aparecida</span></div>
+            <div class="card-corpo"><p class="card-preco">R$ 1.800/mês</p><p class="card-titulo">Apartamento de 2 quartos para alugar na Aparecida</p><p class="card-meta">2 quartos · 1 banheiro · 60 m²</p></div></a>
+          <a class="card revela" href="#"><div class="card-foto foto-fundo"><img src="../../sites/imobiliaria/src/imoveis/mq-003/casa-moderna.jpg" alt="Casa térrea moderna" loading="lazy"><span class="finalidade">Venda</span><span class="bairro">Santa Clara</span></div>
+            <div class="card-corpo"><p class="card-preco">R$ 380.000</p><p class="card-titulo">Casa térrea de 3 quartos em Santa Clara</p><p class="card-meta">3 quartos · 2 banheiros · 120 m²</p></div></a>
+          <a class="card revela" href="#"><div class="card-foto foto-fundo"><img src="../../sites/imobiliaria/src/imoveis/mq-007/casa-sobrado.jpg" alt="Sobrado com varanda" loading="lazy"><span class="finalidade">Venda</span><span class="bairro">Maracanã</span></div>
+            <div class="card-corpo"><p class="card-preco">R$ 520.000</p><p class="card-titulo">Sobrado de 4 quartos no Maracanã</p><p class="card-meta">4 quartos · 4 banheiros · 190 m²</p></div></a>
+          <a class="card revela" href="#"><div class="card-foto foto-fundo"><img src="../../sites/imobiliaria/src/imoveis/mq-006/sala-comercial.jpg" alt="Sala comercial com janelas" loading="lazy"><span class="finalidade">Aluguel</span><span class="bairro">Centro</span></div>
+            <div class="card-corpo"><p class="card-preco">R$ 1.500/mês</p><p class="card-titulo">Sala comercial de 40 m² no Centro</p><p class="card-meta">1 banheiro · 40 m²</p></div></a>
+        </div>
+      </div>
+
+      <section class="q-contato" id="contato-q"><div class="envoltorio">
+        <div><h2>Fale com a <span data-marca-texto>Muiraquitã Imóveis</span></h2><p>Centro, Santarém-PA. Conte o que você procura e a gente separa as opções.</p></div>
+        <a class="btn" href="#">Chamar no WhatsApp</a>
+      </div></section>
+    </div>
+
+    <div class="q-detalhe">
+      <div class="q-detalhe-grade">
+        <div class="q-galeria foto-fundo"><img data-vt="foto-mq-001" src="../../sites/imobiliaria/src/imoveis/mq-001/casa-piscina.jpg" alt="Área externa com piscina e coqueiros" style="width:100%;height:100%;object-fit:cover"><button class="q-voltar" type="button" aria-label="Voltar para a lista" data-voltar>←</button><span class="q-contador">1 / 3</span></div>
+        <div class="q-ficha">
+          <p class="kicker" style="color:var(--accent)">Venda · Casa</p>
+          <h1>Casa com piscina e área gourmet na Aldeia</h1>
+          <p style="color:var(--muted);margin:0">Aldeia, Santarém · código mq-001</p>
+          <p class="preco">R$ 690.000</p>
+          <p style="color:var(--muted);margin:0 0 24px">IPTU R$ 210/mês</p>
+          <a class="btn" href="#">Tenho interesse</a>
+        </div>
+      </div>
+    </div>
+
+    <footer class="rodape"><div class="envoltorio">
+      <p class="velocidade"><i></i>Esta página carregou em <b data-tempo>…</b> no seu aparelho</p>
+      <p><span data-marca-texto>Muiraquitã Imóveis</span> · CRECI-PA 00000-J (fictício)</p>
+      <p>Site de demonstração: nomes, imóveis e CRECI são fictícios. <a href="#">Créditos das fotos</a></p>
+      <p>Site feito pela Tapajó Software</p>
+    </div></footer>
+  </div>
+</template>
+
+<script>
+  const paletas = {
+    jade:  { accent:"#0F6B5C", hover:"#0B5449", soft:"#E7F1EE", dark:"#10201C", veu:"16 32 28" },
+    rio:   { accent:"#1D5C8C", hover:"#174A70", soft:"#E6EEF5", dark:"#0F1D2A", veu:"15 29 42" },
+    acai:  { accent:"#6A2C5B", hover:"#55234A", soft:"#F2E8EF", dark:"#241020", veu:"36 16 32" },
+    terra: { accent:"#8A4B16", hover:"#6F3C12", soft:"#F4EADF", dark:"#2A1A0D", veu:"42 26 13" },
+  };
+
+  function tempoDeCarga() {
+    const nav = performance.getEntriesByType("navigation")[0];
+    if (!nav || !nav.loadEventEnd) return null;
+    return (nav.loadEventEnd / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 2, minimumFractionDigits: 1 }) + " s";
+  }
+
+  function escalarComputador() {
+    document.querySelectorAll(".desk").forEach((desk) => {
+      const inner = desk.querySelector(".desk-inner");
+      const escala = Math.min(1, desk.clientWidth / 1440);
+      inner.style.transform = `scale(${escala})`;
+      desk.style.height = `${900 * escala + 16}px`;
+    });
+  }
+
+  function abrirDetalhe(site, abrir) {
+    const trocar = () => { site.classList.toggle("mostra-detalhe", abrir); site.parentElement.scrollTop = 0; };
+    site.querySelectorAll("[data-vt]").forEach((img) => (img.style.viewTransitionName = ""));
+    const alvo = abrir ? site.querySelector(".q-lista [data-vt]") : site.querySelector(".q-detalhe [data-vt]");
+    const reduzido = document.body.classList.contains("reduzido") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!document.startViewTransition || reduzido) { trocar(); return; }
+    alvo.style.viewTransitionName = "foto-imovel";
+    const transicao = document.startViewTransition(() => {
+      alvo.style.viewTransitionName = "";
+      trocar();
+      const novo = abrir ? site.querySelector(".q-detalhe [data-vt]") : site.querySelector(".q-lista [data-vt]");
+      novo.style.viewTransitionName = "foto-imovel";
+    });
+    transicao.finished.finally(() => site.querySelectorAll("[data-vt]").forEach((img) => (img.style.viewTransitionName = "")));
+  }
+
+  function aplicarMarca() {
+    const nome = document.getElementById("nome-marca").value.trim();
+    const p = paletas[document.querySelector("input[name=pal]:checked").value];
+    document.querySelectorAll(".site.muira").forEach((site) => {
+      site.style.setProperty("--accent", p.accent);
+      site.style.setProperty("--link", p.accent);
+      site.style.setProperty("--accent-hover", p.hover);
+      site.style.setProperty("--soft", p.soft);
+      site.style.setProperty("--dark", p.dark);
+      site.style.setProperty("--veu", p.veu);
+      const marca = site.querySelector("[data-marca]");
+      if (nome) { marca.textContent = nome; } else { marca.innerHTML = "muiraquitã<small>imóveis</small>"; }
+      site.querySelectorAll("[data-marca-texto]").forEach((el) => (el.textContent = nome || "Muiraquitã Imóveis"));
+    });
+  }
+
+  function montar() {
+    document.querySelectorAll("[data-tpl]").forEach((alvo) => {
+      alvo.replaceChildren(document.getElementById(alvo.dataset.tpl).content.cloneNode(true));
+    });
+    document.querySelectorAll(".site.muira").forEach((site) => {
+      site.querySelector("[data-detalhe]").addEventListener("click", (e) => { e.preventDefault(); abrirDetalhe(site, true); });
+      site.querySelector("[data-voltar]").addEventListener("click", () => abrirDetalhe(site, false));
+    });
+    document.querySelectorAll('.site a[href="#"]:not([data-detalhe])').forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+    const tempo = tempoDeCarga();
+    document.querySelectorAll("[data-tempo]").forEach((el) => {
+      if (tempo) el.textContent = tempo; else el.closest(".velocidade").hidden = true;
+    });
+    aplicarMarca();
+    escalarComputador();
+  }
+
+  document.querySelectorAll("input[name=mov]").forEach((r) => r.addEventListener("change", () => {
+    document.body.classList.toggle("reduzido", r.value === "reduzido" && r.checked);
+  }));
+  document.getElementById("replay").addEventListener("click", montar);
+  document.getElementById("nome-marca").addEventListener("input", aplicarMarca);
+  document.querySelectorAll("input[name=pal]").forEach((r) => r.addEventListener("change", aplicarMarca));
+  window.addEventListener("resize", escalarComputador);
+  // loadEventEnd só é preenchido depois que o evento load termina.
+  if (document.readyState === "complete") montar(); else window.addEventListener("load", () => setTimeout(montar, 0));
+</script>
+</body>
+</html>
