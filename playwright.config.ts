@@ -14,7 +14,7 @@ const aparelhos = [
   { nome: "computador", aparelho: devices["Desktop Chrome"] },
 ];
 
-const projetosDe = (site: string, porta: number, testMatch: string) =>
+const projetosDe = (site: string, porta: number, testMatch: string | RegExp) =>
   aparelhos.map(({ nome, aparelho }) => ({
     name: `${site}-${nome}`,
     testMatch,
@@ -31,7 +31,7 @@ export default defineConfig({
   use: { channel: "chrome", trace: "retain-on-failure" },
   projects: [
     ...projetosDe("corretor", PORTA_DA_PAGINA, "pagina-do-corretor.spec.ts"),
-    ...projetosDe("imobiliaria", PORTA_DA_VITRINE, "vitrine.spec.ts"),
+    ...projetosDe("imobiliaria", PORTA_DA_VITRINE, /vitrine.*\.spec\.ts$/),
   ],
   webServer: [servidor("corretor", PORTA_DA_PAGINA), servidor("imobiliaria", PORTA_DA_VITRINE)],
 });
