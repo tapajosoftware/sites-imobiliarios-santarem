@@ -1,0 +1,63 @@
+---
+interface Props {
+  /** Mostra o atalho "Contato", que leva à seção `#contato` da página. */
+  contato?: boolean;
+}
+
+const { contato = false } = Astro.props;
+---
+
+<header class="topo">
+  <div class="envoltorio topo__linha">
+    <a class="logotipo" href="/">
+      muiraquitã<span>imóveis</span>
+    </a>
+    {contato && (
+      <a class="topo__contato" href="#contato">
+        Contato
+      </a>
+    )}
+  </div>
+</header>
+
+<style>
+  .topo {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .topo__linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+  }
+  .logotipo {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    min-height: 44px;
+    align-content: center;
+    padding-block: 0.5rem;
+    color: var(--accent);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .logotipo span {
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+  .topo__contato {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.5rem;
+    margin-right: -0.5rem;
+    font-weight: 600;
+  }
+</style>

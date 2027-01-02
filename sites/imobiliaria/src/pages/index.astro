@@ -16,6 +16,7 @@ import { getImage } from "astro:assets";
 import { getCollection } from "astro:content";
 import { conteudo } from "../conteudo";
 import Rodape from "../componentes/Rodape.astro";
+import Topo from "../componentes/Topo.astro";
 import Base from "../layouts/Base.astro";
 import { marca } from "../marca";
 import { descricaoDaVitrine } from "../seo";
@@ -68,16 +69,7 @@ const finalidadesDoFiltro = [
   <a class="pular" href="#conteudo">
     Pular para o conteúdo
   </a>
-  <header class="topo">
-    <div class="envoltorio topo__linha">
-      <a class="logotipo" href="/">
-        muiraquitã<span>imóveis</span>
-      </a>
-      <a class="topo__contato" href="#contato">
-        Contato
-      </a>
-    </div>
-  </header>
+  <Topo contato />
 
   <main id="conteudo" tabindex="-1">
     <div class="envoltorio">
@@ -188,46 +180,6 @@ const finalidadesDoFiltro = [
   }
   .pular:focus {
     top: 1rem;
-  }
-
-  .topo {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
-  }
-  .topo__linha {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 56px;
-  }
-  .logotipo {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.25rem;
-    min-height: 44px;
-    align-content: center;
-    padding-block: 0.5rem;
-    color: var(--accent);
-    font-size: 1.25rem;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    text-decoration: none;
-  }
-  .logotipo span {
-    color: var(--text);
-    font-size: 0.875rem;
-    font-weight: 400;
-  }
-  .topo__contato {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding-inline: 0.5rem;
-    margin-right: -0.5rem;
-    font-weight: 600;
   }
 
   main h1 {
