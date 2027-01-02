@@ -1,0 +1,380 @@
+---
+import {
+  blocosDaFicha,
+  creditosDasFotos,
+  custosDoAnuncio,
+  dadosDoAnuncio,
+  estaAnunciavel,
+  jsonParaScript,
+  linkWhatsApp,
+  precoDoAnuncio,
+  rotuloDaFinalidade,
+  rotuloDoTipo,
+} from "@sites/core";
+import BotaoWhatsApp from "@sites/core/componentes/BotaoWhatsApp.astro";
+import Galeria from "@sites/core/componentes/Galeria.astro";
+import type { GetStaticPaths } from "astro";
+import { getImage } from "astro:assets";
+import { getCollection, render } from "astro:content";
+import Rodape from "../../componentes/Rodape.astro";
+import { descricaoDoImovel, mensagemDeInteresse, tituloDaPrevia } from "../../imovel";
+import Base from "../../layouts/Base.astro";
+import { marca } from "../../marca";
+
+// Só o que ainda pode ser negociado ganha página; vendido e alugado dão 404 (spec 0004).
+export const getStaticPaths = (async () => {
+  const entradas = await getCollection("imoveis");
+  return entradas
+    .filter((entrada) => estaAnunciavel(entrada.data.status))
+    .map((entrada) => ({ params: { codigo: entrada.data.codigo }, props: { entrada } }));
+}) satisfies GetStaticPaths;
+
+const { entrada } = Astro.props;
+const imovel = entrada.data;
+const { Content } = await render(entrada);
+
+const preco = precoDoAnuncio(imovel);
+const custos = custosDoAnuncio(imovel);
+const ficha = blocosDaFicha(imovel);
+const numero = marca.demonstracao ? undefined : marca.whatsapp;
+const linkDoInteresse = linkWhatsApp({ numero, mensagem: mensagemDeInteresse(imovel) });
+const creditos = creditosDasFotos(imovel.fotos);
+
+// O esquema exige ao menos uma foto (spec 0001); a primeira é a prévia ao compartilhar.
+const [capa] = imovel.fotos;
+if (!capa) throw new Error(`Imóvel ${imovel.codigo} sem foto: o esquema deveria ter barrado.`);
+const previa = await getImage({ src: capa.arquivo, width: 1200, height: 900, format: "jpg" });
+const imagem = {
+  url: new URL(previa.src, Astro.site).href,
+  largura: 1200,
+  altura: 900,
+  alt: capa.alt,
+};
+
+const tituloDoOg = tituloDaPrevia(imovel);
+const descricao = descricaoDoImovel(imovel, entrada.body ?? "");
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const json = jsonParaScript(
+  dadosDoAnuncio({
+    imovel,
+    url,
+    imagem: imagem.url,
+    descricao,
+    anunciante: { nome: marca.nome, url: new URL("/", Astro.site).href },
+  }),
+);
+---
+
+<Base
+  titulo={`${tituloDoOg} · ${marca.nome}`}
+  tituloDaPrevia={tituloDoOg}
+  descricao={descricao}
+  imagem={imagem}
+  dadosEstruturados={json}
+>
+  {/* Setas e contador da galeria só existem com JS; a classe entra antes de desenhar (sem CLS). */}
+  <script is:inline slot="head">
+    document.documentElement.classList.add("com-js");
+  </script>
+
+  <main id="conteudo" class="imovel">
+    <div class="imovel__galeria">
+      <Galeria fotos={imovel.fotos}>
+        <a class="voltar" href="/" data-voltar>
+          <span aria-hidden="true">←</span>
+          <span class="somente-leitor">Voltar para a lista</span>
+        </a>
+      </Galeria>
+    </div>
+
+    <div class="envoltorio imovel__corpo">
+      <div class="imovel__conteudo">
+        <header class="anuncio">
+          <ul class="anuncio__etiquetas" aria-label="Situação">
+            <li>
+              {rotuloDaFinalidade(imovel.finalidade)} · {rotuloDoTipo(imovel.tipo)}
+            </li>
+            {imovel.status === "reservado" && <li class="anuncio__reservado">Reservado</li>}
+          </ul>
+          <h1>{imovel.titulo}</h1>
+          <p class="anuncio__local">
+            {imovel.bairro}, Santarém · código {imovel.codigo}
+          </p>
+          <p class="anuncio__preco">{preco}</p>
+          {custos.itens.length > 0 && <p class="anuncio__custos">{custos.itens.join(" · ")}</p>}
+          {custos.total && <p class="anuncio__total">{custos.total}</p>}
+        </header>
+
+        <dl class="ficha">
+          {ficha.map((bloco) => (
+            <div>
+              <dt>{bloco.rotulo}</dt>
+              <dd>
+                {bloco.valor}
+                {bloco.unidade && <small> {bloco.unidade}</small>}
+                {bloco.detalhe && <span class="ficha__detalhe">{bloco.detalhe}</span>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <section aria-labelledby="titulo-sobre">
+          <h2 id="titulo-sobre">Sobre o imóvel</h2>
+          <div class="sobre">
+            <Content />
+          </div>
+        </section>
+
+        {imovel.caracteristicas.length > 0 && (
+          <section aria-labelledby="titulo-caracteristicas">
+            <h2 id="titulo-caracteristicas">Características</h2>
+            <ul class="caracteristicas">
+              {imovel.caracteristicas.map((caracteristica) => (
+                <li>{caracteristica}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+
+      <aside class="interesse" aria-label="Tenho interesse">
+        <p class="interesse__preco">
+          {preco}
+          <small>{imovel.codigo}</small>
+        </p>
+        {custos.itens.length > 0 && (
+          <p class="interesse__custos">
+            {custos.itens.join(" · ")}
+            {custos.total && (
+              <>
+                <br />
+                {custos.total}
+              </>
+            )}
+          </p>
+        )}
+        <BotaoWhatsApp href={linkDoInteresse} rotulo="Tenho interesse" />
+      </aside>
+    </div>
+  </main>
+
+  <Rodape creditos={creditos} />
+</Base>
+
+<script>
+  import { destinoDoVoltar } from "../../voltar";
+
+  // Volta para a listagem com o filtro de onde o visitante veio (spec 0004).
+  const voltar = document.querySelector<HTMLAnchorElement>("[data-voltar]");
+  if (voltar) voltar.href = destinoDoVoltar(document.referrer, location.origin);
+</script>
+
+<style>
+  .imovel__galeria {
+    position: relative;
+    max-width: 60rem;
+    margin-inline: auto;
+  }
+  .voltar {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+    font-size: 1.375rem;
+    text-decoration: none;
+  }
+
+  .imovel__corpo {
+    max-width: 60rem;
+    padding-block: 1.25rem 2.5rem;
+  }
+
+  .anuncio__etiquetas {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .anuncio__etiquetas li {
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    background: var(--soft);
+    color: var(--accent);
+  }
+  .anuncio__etiquetas .anuncio__reservado {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .anuncio h1 {
+    font-size: 1.5rem;
+  }
+  .anuncio__local {
+    margin: 0.375rem 0 0;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .anuncio__preco {
+    margin: 0.75rem 0 0;
+    font-size: 1.75rem;
+    font-weight: 800;
+  }
+  .anuncio__custos,
+  .anuncio__total {
+    margin: 0.125rem 0 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .anuncio__total {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .ficha {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.5rem;
+    margin: 1.25rem 0 0;
+  }
+  .ficha div {
+    padding: 0.625rem 0.5rem;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    text-align: center;
+  }
+  .ficha dt {
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .ficha dd {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+  .ficha small {
+    font-size: 0.75rem;
+  }
+  .ficha__detalhe {
+    display: block;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+
+  .imovel__conteudo h2 {
+    margin: 1.75rem 0 0.5rem;
+    font-size: 1.125rem;
+  }
+  .sobre {
+    max-width: 65ch;
+  }
+  .sobre :global(p) {
+    margin: 0 0 0.75rem;
+  }
+  .caracteristicas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .caracteristicas li {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: var(--soft);
+    font-size: 0.9375rem;
+  }
+
+  /* Celular: barra fixa no rodapé da tela com preço, código e o botão. */
+  .interesse {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -2px 8px rgb(0 0 0 / 6%);
+  }
+  .interesse__preco {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .interesse__preco small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+  .interesse__custos {
+    display: none;
+  }
+  @media (max-width: 1023px) {
+    /* Espaço para a barra fixa não cobrir o fim do rodapé nem o elemento em foco (2.4.11). */
+    :global(.rodape) {
+      padding-bottom: 6.5rem;
+    }
+    :global(html) {
+      scroll-padding-bottom: 6rem;
+    }
+  }
+
+  /* Computador: duas colunas, e a barra vira uma caixa fixa ao lado da ficha. */
+  @media (min-width: 1024px) {
+    .imovel__galeria {
+      margin-top: 1.5rem;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .imovel__corpo {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 18rem;
+      gap: 3rem;
+      padding-block: 2rem 3.5rem;
+      padding-inline: 0;
+    }
+    .anuncio h1 {
+      font-size: 2rem;
+    }
+    .interesse {
+      /* `inset` antes de `top`: o atalho depois zeraria o `top` e o sticky não grudaria. */
+      position: sticky;
+      inset: auto;
+      top: 1.5rem;
+      align-self: start;
+      display: grid;
+      justify-content: stretch;
+      gap: 0.75rem;
+      padding: 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: none;
+    }
+    .interesse__preco {
+      font-size: 1.5rem;
+    }
+    .interesse__custos {
+      display: block;
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+  }
+</style>
