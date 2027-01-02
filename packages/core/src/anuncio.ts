@@ -92,3 +92,74 @@ export function selecionarDestaques<T extends ImovelDoDestaque>(
     )
     .slice(0, limite);
 }
+
+/** Um bloco da ficha da página do imóvel: "Quartos / 4 / 2 suítes". */
+export interface BlocoDaFicha {
+  rotulo: string;
+  valor: string;
+  unidade?: string;
+  detalhe?: string;
+}
+
+interface ImovelDaFicha {
+  tipo: TipoDeImovel;
+  quartos: number;
+  suites: number;
+  banheiros: number;
+  vagas: number;
+  areaUtil: number;
+  areaTerreno?: number;
+}
+
+/**
+ * Ficha em até 4 blocos (Quartos, Banheiros, Vagas, Área), sem os que valem zero. Terreno e
+ * chácara mostram a área do terreno quando ela existe (spec 0004).
+ */
+export function blocosDaFicha(imovel: ImovelDaFicha): BlocoDaFicha[] {
+  const blocos: BlocoDaFicha[] = [];
+  if (imovel.quartos > 0) {
+    const detalhe = imovel.suites > 0 ? contar(imovel.suites, "suíte", "suítes") : undefined;
+    blocos.push({ rotulo: "Quartos", valor: String(imovel.quartos), detalhe });
+  }
+  if (imovel.banheiros > 0) blocos.push({ rotulo: "Banheiros", valor: String(imovel.banheiros) });
+  if (imovel.vagas > 0) blocos.push({ rotulo: "Vagas", valor: String(imovel.vagas) });
+
+  const temLote = imovel.tipo === "terreno" || imovel.tipo === "chacara";
+  const terreno = temLote ? imovel.areaTerreno : undefined;
+  blocos.push({
+    rotulo: terreno === undefined ? "Área" : "Terreno",
+    valor: area.format(terreno ?? imovel.areaUtil),
+    unidade: "m²",
+  });
+  return blocos;
+}
+
+interface ImovelDosCustos {
+  finalidade: Finalidade;
+  preco: number;
+  condominio?: number;
+  iptu?: number;
+}
+
+/** Custos mensais do anúncio e, no aluguel, o total a pagar por mês. */
+export interface CustosDoAnuncio {
+  itens: string[];
+  total?: string;
+}
+
+/**
+ * "Condomínio R$ 400/mês · IPTU R$ 75/mês" e, só no aluguel com algum custo, o total
+ * (aluguel + condomínio + IPTU). No esquema os dois custos são mensais (spec 0001).
+ */
+export function custosDoAnuncio(imovel: ImovelDosCustos): CustosDoAnuncio {
+  const custos = [
+    { nome: "Condomínio", valor: imovel.condominio },
+    { nome: "IPTU", valor: imovel.iptu },
+  ].filter((custo): custo is { nome: string; valor: number } => (custo.valor ?? 0) > 0);
+
+  const itens = custos.map((custo) => `${custo.nome} ${formatarPreco(custo.valor)}/mês`);
+  if (imovel.finalidade !== "aluguel" || custos.length === 0) return { itens };
+
+  const total = custos.reduce((soma, custo) => soma + custo.valor, imovel.preco);
+  return { itens, total: `Total ${formatarPreco(total)}/mês` };
+}
