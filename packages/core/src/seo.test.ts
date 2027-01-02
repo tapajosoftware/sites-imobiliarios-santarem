@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dadosEstruturados, jsonParaScript } from "./seo";
+import { dadosDoAnuncio, dadosEstruturados, jsonParaScript } from "./seo";
 
 const marca = {
   nome: "Corretora Exemplo",
@@ -45,5 +45,45 @@ describe("jsonParaScript", () => {
   it("escapa < para o JSON não fechar a tag script", () => {
     expect(jsonParaScript({ nome: "</script><b>" })).not.toContain("</script>");
     expect(JSON.parse(jsonParaScript({ nome: "</script>" }))).toEqual({ nome: "</script>" });
+  });
+});
+
+describe("dadosDoAnuncio", () => {
+  const anuncio = {
+    imovel: {
+      titulo: "Casa com quintal na Aldeia",
+      finalidade: "venda" as const,
+      preco: 38500000,
+      publicadoEm: new Date("2026-09-03"),
+    },
+    url: "https://exemplo.test/imoveis/mq-001/",
+    imagem: "https://exemplo.test/foto.jpg",
+    descricao: "Venda · Casa · Aldeia, Santarém-PA.",
+    anunciante: { nome: "Imobiliária Exemplo", url: "https://exemplo.test/" },
+  };
+
+  it("descreve o imóvel como RealEstateListing com a oferta em reais", () => {
+    const dados = dadosDoAnuncio(anuncio);
+    expect(dados["@type"]).toBe("RealEstateListing");
+    expect(dados.name).toBe("Casa com quintal na Aldeia");
+    expect(dados.datePosted).toBe("2026-09-03");
+    expect(dados.offers).toEqual({
+      "@type": "Offer",
+      price: 385000,
+      priceCurrency: "BRL",
+      businessFunction: "http://purl.org/goodrelations/v1#Sell",
+    });
+    expect(dados.offeredBy).toEqual({
+      "@type": "RealEstateAgent",
+      name: "Imobiliária Exemplo",
+      url: "https://exemplo.test/",
+    });
+  });
+
+  it("marca o aluguel como locação e não publica telefone", () => {
+    const aluguel = { ...anuncio, imovel: { ...anuncio.imovel, finalidade: "aluguel" as const } };
+    const dados = dadosDoAnuncio(aluguel);
+    expect(dados.offers.businessFunction).toBe("http://purl.org/goodrelations/v1#LeaseOut");
+    expect(JSON.stringify(dados)).not.toContain("telephone");
   });
 });

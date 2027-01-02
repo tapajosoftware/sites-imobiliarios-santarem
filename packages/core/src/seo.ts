@@ -47,3 +47,43 @@ export function dadosEstruturados({ marca, url, imagem, horario }: OpcoesDosDado
 export function jsonParaScript(dados: unknown): string {
   return JSON.stringify(dados).replace(/</g, "\\u003c");
 }
+
+interface OpcoesDoAnuncio {
+  imovel: {
+    titulo: string;
+    finalidade: "venda" | "aluguel";
+    preco: number;
+    publicadoEm: Date;
+  };
+  url: string;
+  imagem: string;
+  descricao: string;
+  /** Quem anuncia; vai sem telefone, que fica só no `RealEstateAgent` da página inicial. */
+  anunciante: { nome: string; url: string };
+}
+
+// Tipo de negócio no vocabulário GoodRelations, que o schema.org usa em `businessFunction`.
+const funcaoDoNegocio = {
+  venda: "http://purl.org/goodrelations/v1#Sell",
+  aluguel: "http://purl.org/goodrelations/v1#LeaseOut",
+} as const;
+
+/** Dados estruturados `RealEstateListing` (schema.org) da página de um imóvel (spec 0004). */
+export function dadosDoAnuncio({ imovel, url, imagem, descricao, anunciante }: OpcoesDoAnuncio) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: imovel.titulo,
+    description: descricao,
+    url,
+    image: imagem,
+    datePosted: imovel.publicadoEm.toISOString().slice(0, 10),
+    offers: {
+      "@type": "Offer",
+      price: imovel.preco / 100,
+      priceCurrency: "BRL",
+      businessFunction: funcaoDoNegocio[imovel.finalidade],
+    },
+    offeredBy: { "@type": "RealEstateAgent", name: anunciante.nome, url: anunciante.url },
+  };
+}

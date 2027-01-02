@@ -10,16 +10,20 @@ export {
 } from "./imovel";
 export { linkWhatsApp, mensagemDoImovel } from "./whatsapp";
 export {
+  blocosDaFicha,
+  custosDoAnuncio,
   estaAnunciavel,
   fichaDoImovel,
   precoDoAnuncio,
   rotuloDaFinalidade,
   rotuloDoTipo,
   selecionarDestaques,
+  type BlocoDaFicha,
+  type CustosDoAnuncio,
   type ImovelDoAnuncio,
 } from "./anuncio";
 export { creditosDasFotos, type Credito } from "./creditos";
-export { dadosEstruturados, jsonParaScript } from "./seo";
+export { dadosDoAnuncio, dadosEstruturados, jsonParaScript } from "./seo";
 export {
   combina,
   contarFiltrosAtivos,
