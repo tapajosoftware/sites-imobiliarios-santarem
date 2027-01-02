@@ -118,7 +118,7 @@ O que é só da Página (apresentação, mapa, rodapé) fica em `sites/corretor`
 1. O card leva ao WhatsApp com a mensagem do imóvel, porque a Página não tem página de imóvel.
 2. "Até 6 em destaque" significa: os marcados como destaque primeiro, completando com os mais recentes; os 6 imóveis atuais aparecem todos.
 3. A API de fontes do Astro baixa as fontes no build (precisa de rede no build e no CI); a alternativa é guardar os `.woff2` no repositório.
-4. O `site` do `astro.config.mjs` (`https://maria-sousa.workers.dev`) é provisório; a #5 troca pelo endereço do Worker, e o Open Graph acompanha.
+4. O `site` do `astro.config.mjs` é o endereço do Worker (`https://maria-sousa.tapajo.workers.dev`, definido na #5), e o Open Graph acompanha.
 5. O Playwright entra como dependência de desenvolvimento nova (`@playwright/test`), já prevista na stack do `CLAUDE.md`, com o Chromium que já está na máquina.
 
 ## Decisões (2026-12-31)

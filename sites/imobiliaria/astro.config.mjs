@@ -1,8 +1,8 @@
 import { defineConfig, envField, fontProviders } from "astro/config";
 
-// O endereço definitivo entra quando o Worker for criado (ADR 0004).
+// Endereço do Worker no Cloudflare (ADR 0004): base do canonical, do og:image e do JSON-LD.
 export default defineConfig({
-  site: "https://muiraquita-imoveis.workers.dev",
+  site: "https://muiraquita-imoveis.tapajo.workers.dev",
   server: { port: 4322 },
   env: {
     schema: {
