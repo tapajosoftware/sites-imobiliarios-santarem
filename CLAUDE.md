@@ -28,6 +28,8 @@ Modo: páginas no servidor (HTML gerado no build pelo Astro; sem API nem React).
 - `npm run check`: tipos do `core` (tsc) e `astro check` dos sites.
 - `npm test` e `npm run test:coverage`.
 - `npm run build`: build dos dois sites em `sites/*/dist`.
+- `LHCI_SITE=corretor npm run lighthouse` (ou `imobiliaria`): Lighthouse CI sobre o build.
+- Publicação: Workers Builds a cada push na `main` (README, "Publicação"). Sem `.env` local, o build sai sem Web Analytics, como o E2E espera.
 
 ## Arquitetura
 
