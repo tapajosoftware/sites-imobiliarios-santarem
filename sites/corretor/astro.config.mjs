@@ -1,9 +1,19 @@
-import { defineConfig, fontProviders } from "astro/config";
+import { defineConfig, envField, fontProviders } from "astro/config";
 
 // O endereço definitivo entra quando o Worker for criado (ADR 0004).
 export default defineConfig({
   site: "https://maria-sousa.workers.dev",
   server: { port: 4321 },
+  env: {
+    schema: {
+      // Token público do Cloudflare Web Analytics (ADR 0005). Sem ele, o site sai sem métricas.
+      PUBLIC_CF_WEB_ANALYTICS_TOKEN: envField.string({
+        context: "client",
+        access: "public",
+        optional: true,
+      }),
+    },
+  },
   // Fontes baixadas no build e servidas pelo próprio site (docs/marca.md, spec 0002).
   fonts: [
     {
