@@ -1,0 +1,254 @@
+---
+import type { ImageMetadata } from "astro";
+import { Picture } from "astro:assets";
+import { textoDoContador } from "../galeria";
+
+interface Props {
+  fotos: { arquivo: ImageMetadata; alt: string }[];
+}
+
+const { fotos } = Astro.props;
+const total = fotos.length;
+const varias = total > 1;
+const nome = varias ? `Fotos do imóvel, ${total} fotos` : "Foto do imóvel";
+---
+
+{/* Galeria da página do imóvel (spec 0004). O toque usa a rolagem do navegador, sem script;
+    o script só acrescenta setas, teclado e contador. */}
+<div class="galeria" data-galeria data-total={total}>
+  {/* Região rolável focável: sem foco, quem usa teclado não conseguiria rolar as fotos. */}
+  {/* eslint-disable-next-line astro/jsx-a11y/no-noninteractive-tabindex */}
+  <ul class="galeria__trilho" tabindex="0" aria-label={nome} data-trilho>
+    {fotos.map((foto, posicao) => (
+      <li class="galeria__foto" aria-label={varias ? `Foto ${posicao + 1} de ${total}` : undefined}>
+        <Picture
+          src={foto.arquivo}
+          alt={foto.alt}
+          formats={["avif", "webp"]}
+          widths={[480, 800, 1280]}
+          sizes="(min-width: 1024px) 960px, 100vw"
+          {...(posicao === 0 ? { loading: "eager", fetchpriority: "high" } : {})}
+        />
+      </li>
+    ))}
+  </ul>
+
+  <slot />
+
+  {varias && (
+    <>
+      <button
+        class="galeria__seta galeria__seta--anterior"
+        type="button"
+        data-anterior
+        aria-disabled="true"
+      >
+        <span aria-hidden="true">‹</span>
+        <span class="somente-leitor">Foto anterior</span>
+      </button>
+      <button class="galeria__seta galeria__seta--proxima" type="button" data-proxima>
+        <span aria-hidden="true">›</span>
+        <span class="somente-leitor">Próxima foto</span>
+      </button>
+      <span class="galeria__selo galeria__contador" aria-hidden="true" data-contador>
+        {textoDoContador(0, total)}
+      </span>
+      <span class="galeria__selo galeria__quantas">{total} fotos</span>
+      <p class="somente-leitor" aria-live="polite" data-anuncio />
+    </>
+  )}
+</div>
+
+<script>
+  import {
+    anuncioDaFoto,
+    destinoDaTecla,
+    indiceDaRolagem,
+    limitarIndice,
+    textoDoContador,
+  } from "../galeria";
+
+  const semMovimento = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function iniciar(galeria: HTMLElement): void {
+    const total = Number(galeria.dataset.total);
+    const trilho = galeria.querySelector<HTMLElement>("[data-trilho]");
+    const anterior = galeria.querySelector<HTMLButtonElement>("[data-anterior]");
+    const proxima = galeria.querySelector<HTMLButtonElement>("[data-proxima]");
+    const contador = galeria.querySelector<HTMLElement>("[data-contador]");
+    const anuncio = galeria.querySelector<HTMLElement>("[data-anuncio]");
+    // Uma foto só não tem setas nem contador: nada a ligar.
+    if (!trilho || !anterior || !proxima || !contador || !anuncio || total < 2) return;
+
+    let atual = 0;
+    // Foto para onde uma seta ou tecla mandou rolar. Enquanto a rolagem suave passa pelas
+    // fotos do meio, o contador não volta para trás e um segundo clique parte do destino.
+    let alvo: number | undefined;
+    let soltarDepois: ReturnType<typeof setTimeout> | undefined;
+    const soltar = () => {
+      alvo = undefined;
+    };
+
+    const mostrar = (indice: number) => {
+      atual = indice;
+      contador.textContent = textoDoContador(indice, total);
+      // `aria-disabled` em vez de `disabled`: um botão desabilitado perderia o foco, que
+      // cairia no body, e quem usa teclado teria de voltar com Tab (WCAG 2.4.3).
+      anterior.setAttribute("aria-disabled", String(indice === 0));
+      proxima.setAttribute("aria-disabled", String(indice === total - 1));
+    };
+
+    // Setas e teclado anunciam a foto; o toque não, porque a pessoa já vê a troca.
+    const irPara = (indice: number) => {
+      const destino = limitarIndice(indice, total);
+      // Sem rolagem (já está na foto), o `scrollend` não viria para soltar o alvo.
+      if (destino !== atual) {
+        alvo = destino;
+        // Rede de segurança para navegador sem `scrollend`: solta o alvo depois da animação.
+        clearTimeout(soltarDepois);
+        soltarDepois = setTimeout(soltar, 1000);
+      }
+      trilho.scrollTo({
+        left: destino * trilho.clientWidth,
+        behavior: semMovimento.matches ? "instant" : "smooth",
+      });
+      anuncio.textContent = anuncioDaFoto(destino, total);
+      mostrar(destino);
+    };
+
+    let quadroPendente = 0;
+    trilho.addEventListener(
+      "scroll",
+      () => {
+        cancelAnimationFrame(quadroPendente);
+        quadroPendente = requestAnimationFrame(() => {
+          if (alvo !== undefined) return;
+          const indice = indiceDaRolagem(trilho.scrollLeft, trilho.clientWidth, total);
+          if (indice !== atual) mostrar(indice);
+        });
+      },
+      { passive: true },
+    );
+    // A rolagem terminou (ou a pessoa tocou na galeria): volta a seguir a posição real.
+    trilho.addEventListener("scrollend", soltar);
+    trilho.addEventListener("pointerdown", soltar, { passive: true });
+    trilho.addEventListener("wheel", soltar, { passive: true });
+    trilho.addEventListener("keydown", (evento) => {
+      // Com modificador, a tecla é do navegador (Alt+← volta a página, Ctrl+Home...).
+      if (evento.altKey || evento.ctrlKey || evento.metaKey || evento.shiftKey) return;
+      const destino = destinoDaTecla(evento.key, atual, total);
+      if (destino === undefined) return;
+      evento.preventDefault();
+      irPara(destino);
+    });
+    anterior.addEventListener("click", () => irPara(atual - 1));
+    proxima.addEventListener("click", () => irPara(atual + 1));
+  }
+
+  for (const galeria of document.querySelectorAll<HTMLElement>("[data-galeria]")) iniciar(galeria);
+</script>
+
+<style>
+  .galeria {
+    position: relative;
+  }
+  .galeria__trilho {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    background: var(--soft);
+  }
+  .galeria__trilho::-webkit-scrollbar {
+    display: none;
+  }
+  .galeria__trilho:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: -3px;
+  }
+  .galeria__foto {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+  .galeria__foto :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  @media (min-width: 1024px) {
+    .galeria__foto :global(img) {
+      aspect-ratio: 16 / 10;
+    }
+  }
+
+  .galeria__selo {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    background: rgb(16 32 28 / 80%);
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Sem JS, o contador ficaria parado em "1 / N": mostra só quantas fotos há. */
+  .galeria__contador,
+  :global(.com-js) .galeria__quantas {
+    display: none;
+  }
+  :global(.com-js) .galeria__contador {
+    display: block;
+  }
+
+  /* Setas só com mouse e com JS; no celular o gesto basta e elas tapariam a foto. */
+  .galeria__seta {
+    display: none;
+    position: absolute;
+    top: 50%;
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 25%);
+    font: inherit;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .galeria__seta[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .galeria__seta--anterior {
+    left: 0.75rem;
+  }
+  .galeria__seta--proxima {
+    right: 0.75rem;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :global(.com-js) .galeria__seta {
+      display: grid;
+      place-items: center;
+    }
+  }
+
+  .somente-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
