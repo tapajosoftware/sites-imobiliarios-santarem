@@ -1,0 +1,12 @@
+// Worker só com arquivos estáticos, sem código de servidor (ADR 0004).
+// O nome define o endereço: https://maria-sousa.tapajo.workers.dev
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "maria-sousa",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./dist",
+    // Rota sem arquivo recebe o 404.html da marca, com status 404.
+    "not_found_handling": "404-page",
+  },
+}
