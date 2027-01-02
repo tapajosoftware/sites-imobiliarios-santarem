@@ -7,7 +7,8 @@
     ".": "./src/index.ts",
     "./carregador": "./src/carregador.ts",
     "./componentes/*": "./src/componentes/*",
-    "./filtro": "./src/filtro.ts"
+    "./filtro": "./src/filtro.ts",
+    "./galeria": "./src/galeria.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"
