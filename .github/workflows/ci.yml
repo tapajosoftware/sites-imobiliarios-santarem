@@ -30,3 +30,35 @@ jobs:
       - run: npm run build
       # O runner do GitHub já tem o Google Chrome, usado pelo Playwright (channel: chrome).
       - run: npm run test:e2e
+
+  lighthouse:
+    name: Lighthouse (${{ matrix.site }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [corretor, imobiliaria]
+    env:
+      LHCI_SITE: ${{ matrix.site }}
+      # Token de mentira, no formato certo: o script do Web Analytics entra no HTML e pesa na
+      # medição (ADR 0005), e o lighthouserc.cjs bloqueia o envio das visitas.
+      PUBLIC_CF_WEB_ANALYTICS_TOKEN: "00000000000000000000000000000000"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build --workspace sites/${{ matrix.site }}
+      - name: Confere que o script do Web Analytics está na página medida
+        run: grep -q 'data-cf-beacon' sites/${{ matrix.site }}/dist/index.html
+      # O runner do GitHub já tem o Google Chrome, usado pelo Lighthouse.
+      - run: npm run lighthouse
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lighthouse-${{ matrix.site }}
+          path: .lighthouseci/${{ matrix.site }}
+          retention-days: 14
