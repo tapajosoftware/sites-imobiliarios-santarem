@@ -136,9 +136,16 @@ test.describe("Vitrine: página do imóvel", () => {
     );
   });
 
-  test("imóvel já vendido não tem página", async ({ page }) => {
+  test("imóvel já vendido cai no 404 da marca, que leva à lista", async ({ page }) => {
     const resposta = await page.goto("/imoveis/mq-018/");
     expect(resposta?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Esta página não existe.");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    await expect(page.getByRole("contentinfo")).toContainText("Site de demonstração");
+    await page.getByRole("link", { name: "Ver os imóveis disponíveis" }).click();
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Imóveis em Santarém");
   });
 
   test("rodapé com os créditos das fotos do imóvel e o aviso de demonstração", async ({ page }) => {
