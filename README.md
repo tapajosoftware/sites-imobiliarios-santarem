@@ -12,18 +12,20 @@ Sites rápidos no celular para corretores e imobiliárias de Santarém-PA, com c
 
 ## Demonstração
 
-O projeto está na fundação, e os sites ainda não foram publicados. Por enquanto, dá para ver:
+Abra no celular, onde a nota do Lighthouse é medida:
 
-- a identidade das duas marcas no protótipo [`docs/design/prototipo-identidade.html`](docs/design/prototipo-identidade.html) (abra o arquivo no navegador);
-- as páginas iniciais rodando na máquina (veja [Como rodar localmente](#como-rodar-localmente)).
+- **Página do Corretor (Maria Sousa):** https://maria-sousa.tapajo.workers.dev
+- **Vitrine de Imóveis (Muiraquitã Imóveis):** https://muiraquita-imoveis.tapajo.workers.dev
+
+A identidade das duas marcas está no protótipo [`docs/design/prototipo-identidade.html`](docs/design/prototipo-identidade.html) (abra o arquivo no navegador).
 
 ## Funcionalidades
 
-Planejadas no [quadro do projeto](https://github.com/orgs/tapajosoftware/projects/2):
+Entregues pelo [quadro do projeto](https://github.com/orgs/tapajosoftware/projects/2):
 
 - **Página do Corretor (Maria Sousa):** apresentação, CRECI, até 6 imóveis em destaque, WhatsApp, Instagram, mapa e SEO local.
 - **Vitrine de Imóveis (Muiraquitã):** listagem com filtro por tipo, bairro e Comprar/Alugar no endereço da página, e uma página por imóvel com galeria, ficha, "Tenho interesse" no WhatsApp e prévia ao compartilhar.
-- **Nos dois:** Lighthouse ≥ 95 no celular, garantido no CI.
+- **Nos dois:** Lighthouse ≥ 95 no celular, garantido no CI, 404 com a cara da marca e métricas sem cookies.
 
 ## Tecnologias
 
@@ -54,7 +56,7 @@ Os dois sites importam o mesmo núcleo, e cada um traz sua configuração de mar
 
 ## Como rodar localmente
 
-Pré-requisito: Node 24 (veja `.nvmrc`). Não há variáveis de ambiente.
+Pré-requisito: Node 24 (veja `.nvmrc`). O build baixa as fontes, então precisa de internet. A única variável de ambiente é opcional e pública (veja [Publicação](#publicação)).
 
 ```bash
 npm ci
@@ -71,11 +73,27 @@ npm run check           # tipos do núcleo e dos sites
 npm run test:coverage   # Vitest, com piso de 70% de cobertura
 npm run build           # build dos dois sites
 npm run test:e2e        # Playwright sobre o build dos dois sites, no celular e no computador
+LHCI_SITE=corretor npm run lighthouse   # Lighthouse CI sobre o build (ou LHCI_SITE=imobiliaria)
 ```
 
-O Vitest cobre o formato do imóvel e da marca, os utilitários do núcleo (preço, ficha, custos, link do WhatsApp, destaques, créditos, filtro, galeria) e o SEO dos dois sites. O Playwright cobre os fluxos críticos: na Página, o WhatsApp com a mensagem pronta, os cards, o mapa, o SEO e que ela não envia JavaScript; na Vitrine, o filtro no endereço, o link já filtrado, o estado vazio, a lista completa sem JavaScript e, na página do imóvel, o "Tenho interesse", as tags Open Graph, a galeria por teclado e setas e o 404 de um imóvel vendido; nos dois, que nada chama outro domínio. Ele usa o Google Chrome instalado, sem baixar navegador. O CI ([`ci.yml`](.github/workflows/ci.yml)) roda lint, tipos, testes com cobertura, o build dos dois sites e o E2E em todo PR e a cada push na `main`.
+O Vitest cobre o formato do imóvel e da marca, os utilitários do núcleo (preço, ficha, custos, link do WhatsApp, destaques, créditos, filtro, galeria) e o SEO dos dois sites. O Playwright cobre os fluxos críticos: na Página, o WhatsApp com a mensagem pronta, os cards, o mapa, o SEO e que ela não envia JavaScript próprio (em produção, só o script do Web Analytics); na Vitrine, o filtro no endereço, o link já filtrado, o estado vazio, a lista completa sem JavaScript e, na página do imóvel, o "Tenho interesse", as tags Open Graph, a galeria por teclado e setas e o 404 de um imóvel vendido; nos dois, o 404 da marca e que nada chama outro domínio. Ele usa o Google Chrome instalado, sem baixar navegador. O CI ([`ci.yml`](.github/workflows/ci.yml)) roda lint, tipos, testes com cobertura, o build dos dois sites e o E2E em todo PR e a cada push na `main`. Em paralelo, o [Lighthouse CI](lighthouserc.cjs) mede a Página, a listagem e uma página de imóvel no perfil de celular, 3 vezes cada, e reprova o PR se a mediana de qualquer categoria ficar abaixo de 95. Os relatórios ficam nos artefatos da execução.
 
 O mapa da Página é uma imagem gerada uma vez a partir do OpenStreetMap (`node scripts/mapa-estatico.mjs <lat> <lng> <saida.png>`) e guardada no repositório.
+
+## Publicação
+
+Cada site é um Worker só com arquivos estáticos no plano gratuito do Cloudflare ([ADR 0004](docs/adr/0004-hospedagem-cloudflare-workers.md)), configurado no `wrangler.jsonc` da pasta do site. O Workers Builds, ligado a este repositório, publica a cada push na `main`:
+
+| Configuração   | Página do Corretor                                    | Vitrine de Imóveis                                       |
+| -------------- | ----------------------------------------------------- | -------------------------------------------------------- |
+| Worker         | `maria-sousa`                                         | `muiraquita-imoveis`                                     |
+| Root directory | `sites/corretor`                                      | `sites/imobiliaria`                                      |
+| Build command  | `npm run build`                                       | `npm run build`                                          |
+| Deploy command | `npx wrangler deploy`                                 | `npx wrangler deploy`                                    |
+| Watch paths    | `sites/corretor/*`, `packages/*`, `package-lock.json` | `sites/imobiliaria/*`, `packages/*`, `package-lock.json` |
+
+- Rota sem página (como um imóvel já vendido) recebe o 404 da marca, com status 404.
+- As métricas são do Cloudflare Web Analytics, sem cookies ([ADR 0005](docs/adr/0005-metricas-cloudflare-web-analytics.md)). O token de cada site fica na variável de build `PUBLIC_CF_WEB_ANALYTICS_TOKEN` (modelo em `sites/*/.env.example`). Ele **não é segredo**: vai no HTML de toda página. Sem ele, o site sai sem métricas, como no desenvolvimento e no E2E.
 
 ## Decisões e aprendizados
 
