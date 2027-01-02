@@ -96,3 +96,18 @@ test.describe("Página do Corretor", () => {
     await expect(page.locator("script:not([type='application/ld+json'])")).toHaveCount(0);
   });
 });
+
+test.describe("Página do Corretor: endereço inexistente", () => {
+  test("mostra o 404 da Maria, fora dos buscadores, com caminho de volta", async ({ page }) => {
+    const resposta = await page.goto("/imovel-que-nao-existe/");
+    expect(resposta?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Não achei esta página.");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+    await expect(page.locator('meta[property="og:image"]')).toHaveCount(0);
+    const whatsapp = page.getByRole("link", { name: /Chamar no WhatsApp/ });
+    expect(await whatsapp.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/\?text=/);
+    await page.getByRole("link", { name: "Ver a página da Maria" }).click();
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+});

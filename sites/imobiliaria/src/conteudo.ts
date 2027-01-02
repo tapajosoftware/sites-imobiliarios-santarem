@@ -9,6 +9,11 @@ export const conteudo = {
     texto: "Tente outro bairro ou tire um dos filtros.",
     botao: "Limpar filtros",
   },
+  naoEncontrada: {
+    titulo: "Esta página não existe.",
+    texto: "O imóvel pode já ter sido vendido ou alugado. Veja os imóveis disponíveis.",
+    botao: "Ver os imóveis disponíveis",
+  },
   semImoveis: "Agora não há imóveis anunciados. Chame no WhatsApp que a gente procura para você.",
   feitoPor: { nome: "Tapajó Software", url: "https://github.com/tapajosoftware" },
 } as const;

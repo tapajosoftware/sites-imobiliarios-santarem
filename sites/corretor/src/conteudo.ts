@@ -9,6 +9,11 @@ export const conteudo = {
     "Respondo no mesmo dia, acompanho a visita e cuido da papelada com o cartório. Sem pressa e sem empurrar imóvel.",
   semDestaques:
     "Agora não tenho imóveis em destaque. Me chame no WhatsApp que eu procuro para você.",
+  naoEncontrada: {
+    titulo: "Não achei esta página.",
+    texto:
+      "O link pode ter mudado ou o imóvel já saiu do ar. Veja os meus destaques ou me chame no WhatsApp que eu procuro para você.",
+  },
   mensagemGeral: "Olá, Maria! Vi o seu site e quero ajuda para encontrar um imóvel em Santarém.",
   horario: { texto: "Seg. a sáb., das 8h às 18h", schema: "Mo-Sa 08:00-18:00" },
   foto: {

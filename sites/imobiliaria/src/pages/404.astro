@@ -1,0 +1,47 @@
+---
+import Rodape from "../componentes/Rodape.astro";
+import Topo from "../componentes/Topo.astro";
+import { conteudo } from "../conteudo";
+import Base from "../layouts/Base.astro";
+import { marca } from "../marca";
+---
+
+<Base
+  titulo={`Página não encontrada · ${marca.nome}`}
+  descricao={conteudo.naoEncontrada.texto}
+  indexar={false}
+>
+  <Topo />
+
+  <main class="nao-encontrada envoltorio">
+    <h1>{conteudo.naoEncontrada.titulo}</h1>
+    <p>{conteudo.naoEncontrada.texto}</p>
+    <a class="botao botao--secundario" href="/">
+      {conteudo.naoEncontrada.botao}
+    </a>
+  </main>
+
+  <Rodape creditos={[]} />
+</Base>
+
+<style>
+  :global(body) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+  .nao-encontrada {
+    flex: 1;
+    padding-block: 2rem 3rem;
+  }
+  .nao-encontrada h1 {
+    margin-bottom: 0.75rem;
+    font-size: 1.75rem;
+  }
+  .nao-encontrada p {
+    max-width: 60ch;
+    margin: 0 0 1.5rem;
+    color: var(--muted);
+    font-size: 1.0625rem;
+  }
+</style>
