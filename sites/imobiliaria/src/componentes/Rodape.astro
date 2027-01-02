@@ -1,0 +1,80 @@
+---
+import type { Credito } from "@sites/core";
+import { conteudo } from "../conteudo";
+import { marca } from "../marca";
+
+interface Props {
+  /** Créditos das fotos exibidas na página (`creditosDasFotos`). */
+  creditos: Credito[];
+}
+
+const { creditos } = Astro.props;
+---
+
+<footer class="rodape">
+  <div class="envoltorio">
+    <p>
+      <strong>{marca.nome}</strong> · {marca.creci}
+      {marca.demonstracao && " (fictício)"}
+    </p>
+    {marca.demonstracao && (
+      <p class="rodape__aviso">
+        Site de demonstração: imobiliária, imóveis e CRECI fictícios. O WhatsApp abre com a mensagem
+        pronta para você escolher o contato.
+      </p>
+    )}
+    {creditos.length > 0 && (
+      <details class="rodape__creditos">
+        <summary>Créditos das fotos</summary>
+        <ul>
+          {creditos.map((credito) => (
+            <li>
+              <a href={credito.fonte} target="_blank" rel="noopener">
+                {credito.autor}
+                <span class="somente-leitor">(abre em nova aba)</span>
+              </a>{" "}
+              ({credito.licenca})
+            </li>
+          ))}
+        </ul>
+      </details>
+    )}
+    <p>
+      Site feito pela <a href={conteudo.feitoPor.url}>{conteudo.feitoPor.nome}</a>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .rodape {
+    padding-block: 1.5rem 2rem;
+    background: var(--dark);
+    color: var(--on-dark);
+    font-size: 0.875rem;
+  }
+  .rodape p {
+    margin: 0 0 0.5rem;
+  }
+  .rodape a {
+    color: var(--accent-on-dark);
+  }
+  .rodape :focus-visible {
+    outline-color: var(--accent-on-dark);
+  }
+  .rodape__creditos {
+    margin-bottom: 0.5rem;
+  }
+  .rodape__creditos summary {
+    padding-block: 0.75rem;
+    color: var(--accent-on-dark);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .rodape__creditos ul {
+    margin: 0 0 0.5rem;
+    padding-left: 1.25rem;
+  }
+  .rodape__creditos li {
+    margin-bottom: 0.25rem;
+  }
+</style>
