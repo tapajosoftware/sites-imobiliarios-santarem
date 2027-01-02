@@ -2,16 +2,19 @@
 import { Font } from "astro:assets";
 import "../styles/tokens.css";
 import "../styles/base.css";
+import { marca } from "../marca";
 
 interface Props {
   titulo: string;
+  /** Título da prévia ao compartilhar (Open Graph); sem ele, vale o `titulo`. */
+  tituloDaPrevia?: string;
   descricao: string;
   imagem: { url: string; largura: number; altura: number; alt: string };
   /** JSON-LD já serializado com `jsonParaScript`. */
   dadosEstruturados: string;
 }
 
-const { titulo, descricao, imagem, dadosEstruturados } = Astro.props;
+const { titulo, tituloDaPrevia = titulo, descricao, imagem, dadosEstruturados } = Astro.props;
 // Sempre sem a query do filtro: as combinações não viram páginas próprias (spec 0003).
 const canonica = new URL(Astro.url.pathname, Astro.site).href;
 ---
@@ -28,7 +31,8 @@ const canonica = new URL(Astro.url.pathname, Astro.site).href;
     <Font cssVariable="--fonte" preload={[{ weight: 800 }]} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="pt_BR" />
-    <meta property="og:title" content={titulo} />
+    <meta property="og:site_name" content={marca.nome} />
+    <meta property="og:title" content={tituloDaPrevia} />
     <meta property="og:description" content={descricao} />
     <meta property="og:url" content={canonica} />
     <meta property="og:image" content={imagem.url} />
